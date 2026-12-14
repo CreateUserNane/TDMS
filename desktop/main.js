@@ -316,7 +316,11 @@ class DatabaseService {
   setReviewStatus(id, status) {
     if (!['Verified','Needs Review','Extraction Failed','Unavailable'].includes(status)) throw new Error('Invalid review status.');
     const doc = this.get(id); if (!doc) throw new Error('Document not found.');
-    if (status === 'Verified' && (!doc.assessment_date || !doc.assessor_name)) throw new Error('Confirm an assessment date and assessor name before marking this document verified.');
+    if (status === 'Verified') {
+      if (doc.workflow_category === 'Application Form') {
+        if (!doc.application_date || !doc.student_name) throw new Error('Confirm the application date and student name before marking this form verified.');
+      } else if (!doc.assessment_date || !doc.assessor_name) throw new Error('Confirm an assessment date and assessor name before marking this document verified.');
+    }
     const verifiedAt = status === 'Verified' ? new Date().toISOString() : null;
     this.db.prepare('UPDATE documents SET review_status=?,verified_at=? WHERE id=?').run(status, verifiedAt, id);
     return this.get(id);
@@ -1334,6 +1338,7 @@ async function runRootWorkflowChecks(tempDirectory,sampleDirectory){
   assert(first.summary.indexed===3&&first.summary.errors===0,'Root scan failed to index all synthetic TIFFs without OCR.');
   const appDoc=database.getByPath.get(appPath),resultDoc=database.getByPath.get(resultPath),extraDoc=database.getByPath.get(extraPath);
   assert(appDoc.workflow_category==='Application Form'&&appDoc.application_date==='2026-11-06'&&appDoc.assessment_date===null&&appDoc.student_name==='Student One','Application Form metadata was mapped incorrectly.');
+  assert(database.setReviewStatus(appDoc.id,'Verified').review_status==='Verified','Application Form could not be verified using application date and student name.');
   assert(resultDoc.workflow_category==='Assessment Result'&&resultDoc.assessment_date==='2026-05-13'&&resultDoc.application_date===null&&resultDoc.student_name===null&&resultDoc.assessor_name==='GOROLAN'&&resultDoc.detected_assessor_name==='GOROLAN','Assessment Result metadata or assessor first-name detection was incorrect.');
   assert(database.query({assessor:'GOROLAN'}).total===1,'Filename-derived assessor was not filterable.');
   assert(extraDoc.qualification==='Future Qualification NC III'&&database.qualifications('Assessment Result').includes('Future Qualification NC III'),'An additional qualification was not discovered dynamically.');
