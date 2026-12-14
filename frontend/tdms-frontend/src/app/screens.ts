@@ -15,13 +15,15 @@ const CATS: TdmsCategory[] = ['Assessment Requirements', 'Assessment Results'];
   @if(message){<div class="notice">{{message}}</div>}
 </section>
 `})
-export class DashboardPage implements OnInit {
+export class DashboardPage implements OnInit,OnDestroy {
   private readonly tdms=inject(TdmsService); private readonly router=inject(Router); private readonly changeDetector=inject(ChangeDetectorRef); docs:TdmsDocument[]=[]; qualifications:string[]=[]; summary:any={documents:0,applicationForms:0,assessmentResults:0,qualifications:0,roots:[],lastScan:null};query='';message='';
+  private readonly stopProgress=this.tdms.progress(value=>{if(typeof value!=='string'&&(value.phase==='complete'||value.phase==='failed'))void this.refreshDashboard()});
   formatTimestamp(value:string|null|undefined):string{if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString()}
   scanBusy=false;
-  private async loadSummary(){try{const [summary,qualifications]=await Promise.all([this.tdms.dashboardSummary(),this.tdms.qualifications()]);this.summary=summary;this.qualifications=qualifications}catch(e){this.message=errorText(e)}finally{this.changeDetector.markForCheck()}}
-  async ngOnInit(){void this.loadSummary();try{this.docs=(await this.tdms.list({page:1,pageSize:6,sort:'created_at',direction:'desc'})).items}catch(e){this.message=errorText(e)}finally{this.changeDetector.markForCheck()}}
-  async scan(root:TdmsRoot){this.scanBusy=true;this.message='Scanning selected root…';this.changeDetector.markForCheck();try{const result=await this.tdms.scanRoot(root.path);this.message=`Scan complete · ${result.summary.indexed} indexed · ${result.summary.skipped} skipped · ${result.summary.errors} errors.`;await this.loadSummary();this.docs=(await this.tdms.list({page:1,pageSize:6,sort:'created_at',direction:'desc'})).items}catch(e){this.message=errorText(e)}finally{this.scanBusy=false;this.changeDetector.markForCheck()}}
+  private async refreshDashboard(){try{const [summary,qualifications,page]=await Promise.all([this.tdms.dashboardSummary(),this.tdms.qualifications(),this.tdms.list({page:1,pageSize:6,sort:'created_at',direction:'desc'})]);this.summary=summary;this.qualifications=qualifications;this.docs=page.items}catch(e){this.message=errorText(e)}finally{this.changeDetector.markForCheck()}}
+  async ngOnInit(){await this.refreshDashboard()}
+  ngOnDestroy(){this.stopProgress()}
+  async scan(root:TdmsRoot){this.scanBusy=true;this.message='Scanning selected root…';this.changeDetector.markForCheck();try{const result=await this.tdms.scanRoot(root.path);this.message=`Scan complete · ${result.summary.indexed} indexed · ${result.summary.skipped} skipped · ${result.summary.errors} errors.`;await this.refreshDashboard()}catch(e){this.message=errorText(e)}finally{this.scanBusy=false;this.changeDetector.markForCheck()}}
   submitSearch(){void this.router.navigate(['/documents'],{queryParams:{q:this.query}})}
 }
 
@@ -37,11 +39,14 @@ export class DashboardPage implements OnInit {
 `})
 export class DocumentsPage implements OnInit {
  private readonly tdms=inject(TdmsService); private readonly route=inject(ActivatedRoute); private readonly changeDetector=inject(ChangeDetectorRef); docs:TdmsDocument[]=[]; folders:TdmsFolder[]=[]; roots:TdmsRoot[]=[]; qualifications:string[]=[]; total=0;pageNo=1;pageSize=20;pageCount=1;busy=false;assessmentDateText='';message='';isError=false;
+ private readonly stopProgress=this.tdms.progress(value=>{if(typeof value!=='string'&&(value.phase==='complete'||value.phase==='failed'))void this.refreshAfterScan()});
  filters:TdmsFilters={category:'',folderId:'',rootId:'',query:'',qualification:'',assessor:'',extension:'',reviewStatus:'',dateKind:'assessment',dateFrom:'',dateTo:'',createdFrom:'',createdTo:'',sort:'filename',direction:'asc'};
  get visibleFolders(){return this.filters.category?this.folders.filter(f=>f.category===this.filters.category):this.folders}
  async ngOnInit(){try{this.filters.query=this.route.snapshot.queryParamMap.get('q')||'';[this.folders,this.roots]=await Promise.all([this.tdms.folders(),this.tdms.listRoots()]);await this.refreshQualifications();await this.load()}catch(e){this.fail(e)}finally{this.changeDetector.markForCheck()}}
  async refreshQualifications(){this.qualifications=await this.tdms.qualifications(this.filters.category==='Application Form'||this.filters.category==='Assessment Result'?this.filters.category:'')}
  async load(){this.busy=true;try{const result=await this.tdms.list({...this.filters,page:this.pageNo,pageSize:this.pageSize});this.docs=result.items;this.total=result.total;this.pageNo=result.page;this.pageCount=Math.max(1,Math.ceil(result.total/this.pageSize));this.message='';this.isError=false}catch(e){this.fail(e)}finally{this.busy=false;this.changeDetector.markForCheck()}}
+ private async refreshAfterScan(){try{[this.roots]=await Promise.all([this.tdms.listRoots()]);await this.refreshQualifications();await this.load()}catch(e){this.fail(e)}}
+ ngOnDestroy(){this.stopProgress()}
  async categoryChanged(){this.filters.dateKind='assessment';this.pageNo=1;await this.refreshQualifications();await this.load()}
  applyAssessmentDateFilter(){const value=this.assessmentDateText.trim();if(!value){this.filters.dateKind='assessment';this.filters.dateFrom='';this.filters.dateTo='';this.message='';this.isError=false;void this.load();return}const iso=parseTypedAssessmentDate(value);if(!iso){this.message='Enter the assessment date as DD-MM-YYYY, for example 15-03-2026.';this.isError=true;this.changeDetector.markForCheck();return}this.filters.dateKind='assessment';this.filters.dateFrom=iso;this.filters.dateTo=iso;this.pageNo=1;void this.load()}
  clear(){this.filters={category:'',folderId:'',rootId:'',query:'',qualification:'',assessor:'',extension:'',reviewStatus:'',dateKind:'assessment',dateFrom:'',dateTo:'',createdFrom:'',createdTo:'',sort:'filename',direction:'asc'};this.assessmentDateText='';this.pageNo=1;void this.refreshQualifications().then(()=>this.load())}
