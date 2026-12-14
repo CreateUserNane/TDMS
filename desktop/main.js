@@ -228,7 +228,7 @@ class DatabaseService {
   dashboardSummary() {
     const count=sql=>this.db.prepare(sql).get().total;
     const roots=this.roots();
-    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Assessment Result'"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan:roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history ORDER BY id DESC LIMIT 1').get()||null:null};
+    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND coalesce(workflow_category,category) IN ('Assessment Result','Assessment Results')"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan:roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history ORDER BY id DESC LIMIT 1').get()||null:null};
   }
   rootActivity(limit=20) { return this.db.prepare('SELECT h.*,r.path FROM root_scan_history h LEFT JOIN selected_roots r ON r.id=h.root_id ORDER BY h.id DESC LIMIT ?').all(Math.min(100,Math.max(1,limit))); }
   rootByPath(rootPath) { return this.db.prepare('SELECT * FROM selected_roots WHERE path=?').get(rootPath); }
@@ -1371,6 +1371,7 @@ async function runMigrationChecks(tempDirectory) {
   try {
     const row = migrated.get(1);
     if (!row || row.extracted_text !== 'legacysearchtoken' || row.source_kind !== 'folder' || row.review_status !== 'Needs Review') throw new Error('Legacy migration did not preserve or normalize the existing record.');
+    if (migrated.dashboardSummary().assessmentResults !== 1) throw new Error('Dashboard assessment-result total did not include the legacy plural category.');
     if (migrated.query({ query:'legacysearchtoken', category:'Assessment Results' }).total !== 1) throw new Error('Legacy FTS data was not available after migration.');
     if (migrated.db.prepare('PRAGMA user_version').get().user_version !== 2) throw new Error('Schema version was not recorded.');
     migrated.addFolder('C:/fixture','Assessment Results');
