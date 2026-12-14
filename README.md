@@ -2,6 +2,10 @@
 
 TDMS is a local-first Windows desktop application for managing assessment documents. Angular provides the interface; Electron coordinates local files and SQLite/FTS5 through a restricted preload API. Core application features do not require a network connection after installation.
 
+## Download for Windows
+
+Download the latest published Windows x64 installer from the [TDMS GitHub Releases page](https://github.com/CreateUserNane/TDMS/releases/latest). Open the latest release and download the `TDMS-Setup-*.exe` file under **Assets**. The current installer is unsigned, so Windows may display a publisher warning.
+
 ## Development
 
 Install frontend dependencies in `frontend/tdms-frontend` and desktop dependencies in `desktop`, then run the Angular development server and Electron app in separate terminals:
