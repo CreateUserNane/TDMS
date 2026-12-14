@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Document — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const ACCEPTED_EXTS = ['pdf', 'docx', 'jpg', 'jpeg', 'png', 'tiff', 'tif'];
+      const EXISTING_FILENAMES = new Set(['SMAW_NCII_Batch14_Results.pdf', 'EPAS_NCII_Requirements_Batch04.pdf']);
+
+      const CATEGORY_PATHS = {
+        requirements: {
+          label: 'Assessment Requirements',
+          path: 'C:\\TESDA\\Assessments\\2026\\Requirements',
+          description: 'Application forms, self-assessment guides, and admission slips.'
+        },
+        results: {
+          label: 'Assessment Results',
+          path: 'C:\\TESDA\\Assessments\\2026\\Results',
+          description: 'Rating sheets, competency summaries, and CARS records.'
+        }
+      };
+
+      // Initial realistic queue (Waiting — never marked Completed before processing)
+      let fileQueue = [
+        {
+          id: 'f1',
+          name: 'Housekeeping_NCII_Requirements_Batch08.pdf',
+          type: 'PDF',
+          size: '2.1 MB',
+          status: 'Waiting'
+        },
+        {
+          id: 'f2',
+          name: 'Applicant_Form_DelaRosa_2026.jpg',
+          type: 'JPG',
+          size: '1.4 MB',
+          status: 'Waiting'
+        },
+        {
+          id: 'f3',
+          name: 'Self_Assessment_Guide_Batch08.docx',
+          type: 'DOCX',
+          size: '640 KB',
+          status: 'Waiting'
+        }
+      ];
+
+      let selectedCategory = 'requirements';
+      let isProcessing = false;
+
+      const dropzone = document.getElementById('upload-dropzone');
+      const fileInput = document.getElementById('file-picker-input');
+      const browseBtn = document.getElementById('browse-files-btn');
+      const emptyState = document.getElementById('files-empty-state');
+      const fileListContainer = document.getElementById('selected-files-list');
+      const fileCountBadge = document.getElementById('selected-files-count');
+      const clearAllBtn = document.getElementById('clear-files-btn');
+
+      const duplicateAlert = document.getElementById('feedback-duplicate');
+      const duplicateFilename = document.getElementById('duplicate-filename');
+      const unsupportedAlert = document.getElementById('feedback-unsupported');
+      const unsupportedFilename = document.getElementById('unsupported-filename');
+      const noFilesAlert = document.getElementById('feedback-no-files');
+
+      const categoryRadios = document.querySelectorAll('input[name="document-category"]');
+      const destinationPathEl = document.getElementById('destination-path-display');
+      const destinationCategoryEl = document.getElementById('destination-category-label');
+
+      const uploadIndexBtn = document.getElementById('upload-index-btn');
+      const progressPanel = document.getElementById('processing-progress-panel');
+      const uploadBar = document.getElementById('upload-progress-bar');
+      const uploadPct = document.getElementById('upload-progress-pct');
+      const uploadStateLabel = document.getElementById('upload-step-state');
+      const indexBar = document.getElementById('index-progress-bar');
+      const indexPct = document.getElementById('index-progress-pct');
+      const indexStateLabel = document.getElementById('index-step-state');
+
+      const summaryBanner = document.getElementById('upload-summary-banner');
+      const summaryUploadedCount = document.getElementById('summary-uploaded-count');
+      const summaryIndexedCount = document.getElementById('summary-indexed-count');
+      const summaryReviewCount = document.getElementById('summary-review-count');
+      const partialBanner = document.getElementById('feedback-partial');
+      const errorBanner = document.getElementById('feedback-error');
+
+      const statusBadgeClass = (status) => {
+        switch (status) {
+          case 'Completed':
+            return 'bg-success-surface text-on-success-surface';
+          case 'Needs Review':
+            return 'bg-warning-surface text-on-warning-surface';
+          case 'Failed':
+            return 'bg-danger-surface text-on-danger-surface';
+          case 'Uploading':
+          case 'Extracting':
+          case 'Indexing':
+            return 'bg-soft-blue text-dark-blue';
+          default:
+            return 'bg-light-surface-variant text-light-on-surface-variant';
+        }
+      };
+
+      const renderFileList = () => {
+        if (!fileListContainer || !emptyState || !fileCountBadge) return;
+        fileCountBadge.textContent = `${fileQueue.length} ${fileQueue.length === 1 ? 'file' : 'files'}`;
+
+        if (fileQueue.length === 0) {
+          emptyState.classList.remove('hidden');
+          fileListContainer.classList.add('hidden');
+          if (clearAllBtn) clearAllBtn.classList.add('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        fileListContainer.classList.remove('hidden');
+        if (clearAllBtn) clearAllBtn.classList.remove('hidden');
+
+        fileListContainer.innerHTML = fileQueue.map((file) => `
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-9 h-9 rounded bg-light-surface-variant border border-light-outline-variant flex items-center justify-center shrink-0">
+                <i data-lucide="${['JPG', 'PNG', 'TIFF'].includes(file.type) ? 'file-image' : 'file-text'}" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-title text-body-md text-light-on-surface truncate">${file.name}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-0.5 text-label-sm text-light-on-surface-variant">
+                  <span class="px-1.5 py-0.5 rounded bg-light-surface-variant border border-light-outline-variant font-label text-light-on-surface">${file.type}</span>
+                  <span class="tabular-nums">${file.size}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm ${statusBadgeClass(file.status)}">${file.status}</span>
+              ${file.status === 'Waiting' ? `
+                <button type="button" data-remove-id="${file.id}" aria-label="Remove ${file.name}" title="Remove file" class="w-8 h-8 rounded text-light-on-surface-variant hover:bg-danger-surface hover:text-danger inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <i data-lucide="x" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+
+        fileListContainer.querySelectorAll('[data-remove-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (isProcessing) return;
+            const id = btn.getAttribute('data-remove-id');
+            fileQueue = fileQueue.filter((f) => f.id !== id);
+            renderFileList();
+          });
+        });
+      };
+
+      const addFiles = (files) => {
+        if (noFilesAlert) noFilesAlert.classList.add('hidden');
+        Array.from(files).forEach((file, idx) => {
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          if (!ACCEPTED_EXTS.includes(ext)) {
+            if (unsupportedFilename) unsupportedFilename.textContent = file.name;
+            if (unsupportedAlert) unsupportedAlert.classList.remove('hidden');
+            return;
+          }
+          const alreadyInQueue = fileQueue.some((f) => f.name.toLowerCase() === file.name.toLowerCase());
+          if (alreadyInQueue || EXISTING_FILENAMES.has(file.name)) {
+            if (duplicateFilename) duplicateFilename.textContent = file.name;
+            if (duplicateAlert) duplicateAlert.classList.remove('hidden');
+            return;
+          }
+          const sizeKB = Math.max(1, Math.round(file.size / 1024));
+          const formattedSize = sizeKB >= 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+          fileQueue.push({
+            id: `f-${Date.now()}-${idx}`,
+            name: file.name,
+            type: ext.toUpperCase() === 'JPEG' ? 'JPG' : ext.toUpperCase(),
+            size: formattedSize,
+            status: 'Waiting'
+          });
+        });
+        renderFileList();
+      };
+
+      if (browseBtn && fileInput) {
+        browseBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files?.length) addFiles(e.target.files);
+          fileInput.value = '';
+        });
+      }
+
+      if (dropzone) {
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-light-primary', 'bg-soft-blue/25');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-light-primary', 'bg-soft-blue/25');
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-light-primary', 'bg-soft-blue/25');
+          if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+        });
+      }
+
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', () => {
+          if (isProcessing) return;
+          fileQueue = [];
+          renderFileList();
+        });
+      }
+
+      // Category selection -> Destination update
+      const updateCategoryUI = () => {
+        categoryRadios.forEach((radio) => {
+          const card = radio.closest('label');
+          if (!card) return;
+          if (radio.checked) {
+            selectedCategory = radio.value;
+            card.classList.add('border-2', 'border-light-primary', 'bg-soft-blue/40');
+            card.classList.remove('border', 'border-light-outline', 'bg-light-surface');
+          } else {
+            card.classList.remove('border-2', 'border-light-primary', 'bg-soft-blue/40');
+            card.classList.add('border', 'border-light-outline', 'bg-light-surface');
+          }
+        });
+        const dest = CATEGORY_PATHS[selectedCategory];
+        if (destinationPathEl && dest) destinationPathEl.textContent = dest.path;
+        if (destinationCategoryEl && dest) destinationCategoryEl.textContent = dest.label;
+      };
+
+      categoryRadios.forEach((radio) => radio.addEventListener('change', updateCategoryUI));
+
+      // Upload and Index simulation (separate Upload & Indexing steps)
+      if (uploadIndexBtn) {
+        uploadIndexBtn.addEventListener('click', () => {
+          if (isProcessing) return;
+          if (fileQueue.length === 0) {
+            if (noFilesAlert) noFilesAlert.classList.remove('hidden');
+            return;
+          }
+
+          isProcessing = true;
+          uploadIndexBtn.disabled = true;
+          uploadIndexBtn.classList.add('opacity-70', 'cursor-not-allowed');
+          if (noFilesAlert) noFilesAlert.classList.add('hidden');
+          if (summaryBanner) summaryBanner.classList.add('hidden');
+          if (partialBanner) partialBanner.classList.add('hidden');
+          if (errorBanner) errorBanner.classList.add('hidden');
+          if (progressPanel) progressPanel.classList.remove('hidden');
+
+          // Phase 1: Uploading original files unchanged
+          fileQueue = fileQueue.map((f) => ({ ...f, status: 'Uploading' }));
+          renderFileList();
+          if (uploadBar) uploadBar.style.width = '65%';
+          if (uploadPct) uploadPct.textContent = '65%';
+          if (uploadStateLabel) uploadStateLabel.textContent = 'Saving original files...';
+
+          setTimeout(() => {
+            if (uploadBar) uploadBar.style.width = '100%';
+            if (uploadPct) uploadPct.textContent = '100%';
+            if (uploadStateLabel) uploadStateLabel.textContent = 'Saved unchanged';
+
+            // Phase 2: Extracting & Indexing in TEKO
+            fileQueue = fileQueue.map((f, i) => ({ ...f, status: i === 1 ? 'Extracting' : 'Indexing' }));
+            renderFileList();
+            if (indexBar) indexBar.style.width = '60%';
+            if (indexPct) indexPct.textContent = '60%';
+            if (indexStateLabel) indexStateLabel.textContent = 'Extracting text & indexing...';
+
+            setTimeout(() => {
+              if (indexBar) indexBar.style.width = '100%';
+              if (indexPct) indexPct.textContent = '100%';
+              if (indexStateLabel) indexStateLabel.textContent = 'Indexing complete';
+
+              fileQueue = fileQueue.map((f, i) => ({
+                ...f,
+                status: i === 1 ? 'Needs Review' : 'Completed'
+              }));
+              renderFileList();
+
+              const total = fileQueue.length;
+              const needsReview = fileQueue.filter((f) => f.status === 'Needs Review').length;
+              if (summaryUploadedCount) summaryUploadedCount.textContent = String(total);
+              if (summaryIndexedCount) summaryIndexedCount.textContent = String(total);
+              if (summaryReviewCount) summaryReviewCount.textContent = String(needsReview);
+              if (summaryBanner) summaryBanner.classList.remove('hidden');
+
+              isProcessing = false;
+              uploadIndexBtn.disabled = false;
+              uploadIndexBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }, 650);
+          }, 550);
+        });
+      }
+
+      document.querySelectorAll('[data-dismiss-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-dismiss-target');
+          const el = targetId ? document.getElementById(targetId) : null;
+          if (el) el.classList.add('hidden');
+        });
+      });
+
+      renderFileList();
+      updateCategoryUI();
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col">
+      <!-- Brand Identity -->
+      <div class="px-5 py-6 flex items-center gap-3 border-b border-light-primary/60">
+        <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-light-on-primary leading-tight" data-design-text-token="title-md">TEKO DMS</p>
+          <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5" data-design-text-token="body-sm">TESDA Assessment</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-6 md:px-8 min-[1400px]:px-10 py-7 min-[1400px]:py-8">
+      <div class="max-w-5xl mx-auto flex flex-col gap-6">
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-light-outline-variant">
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Upload Document</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">
+              Save local assessment files unchanged into your TESDA category folder, then extract and index text for search.
+            </p>
+          </div>
+          <a href="../documents/Documents.html" class="px-4 py-2.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+            Cancel
+          </a>
+        </header>
+
+        <!-- Step 1: Select Documents -->
+        <section aria-label="Step 1: Select Documents" class="bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">1. Select Documents</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+                Accepted formats: PDF, DOCX, JPG, PNG, and TIFF. Multiple files supported.
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span id="selected-files-count" class="px-2.5 py-1 rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-light-on-surface tabular-nums">3 files</span>
+              <button id="clear-files-btn" type="button" class="font-label text-label-sm text-light-on-surface-variant hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded px-1.5 py-0.5">
+                Clear all
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag-and-Drop Area -->
+          <div id="upload-dropzone" class="border-2 border-dashed border-light-outline rounded-md p-7 flex flex-col items-center justify-center text-center gap-3 bg-light-background transition-colors duration-state-change">
+            <div class="w-11 h-11 rounded-full bg-soft-blue text-light-primary flex items-center justify-center">
+              <i data-lucide="upload-cloud" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Drag and drop local assessment files here</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Or browse your computer to add one or more documents</p>
+            </div>
+            <input id="file-picker-input" type="file" multiple accept=".pdf,.docx,.jpg,.jpeg,.png,.tiff,.tif" class="sr-only">
+            <button id="browse-files-btn" type="button" class="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <i data-lucide="folder-open" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Browse Files</span>
+            </button>
+          </div>
+
+          <!-- Validation / File Feedback Banners (Hidden until triggered) -->
+          <div id="feedback-no-files" role="alert" class="hidden p-3.5 rounded bg-warning-surface/45 border border-warning-icon/40 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-warning-icon shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="font-body text-body-sm text-on-warning-surface">Select at least one document before uploading and indexing.</p>
+            </div>
+            <button type="button" data-dismiss-target="feedback-no-files" class="font-label text-label-sm text-on-warning-surface hover:underline shrink-0">Dismiss</button>
+          </div>
+
+          <div id="feedback-duplicate" role="alert" class="hidden p-3.5 rounded bg-warning-surface/45 border border-warning-icon/40 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <i data-lucide="copy-check" class="w-4 h-4 text-warning-icon shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="font-body text-body-sm text-on-warning-surface">
+                Duplicate file detected: <strong id="duplicate-filename" class="font-label">file.pdf</strong> already exists in this queue or local folder.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-dismiss-target="feedback-duplicate" class="px-3 py-1 rounded bg-light-surface border border-warning-icon/40 font-label text-label-sm text-on-warning-surface hover:bg-warning-surface">Skip Duplicate</button>
+            </div>
+          </div>
+
+          <div id="feedback-unsupported" role="alert" class="hidden p-3.5 rounded bg-danger-surface/60 border border-danger/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <i data-lucide="file-x" class="w-4 h-4 text-danger shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="font-body text-body-sm text-on-danger-surface">
+                Unsupported format: <strong id="unsupported-filename" class="font-label">file.exe</strong> cannot be uploaded. Only PDF, DOCX, JPG, PNG, and TIFF files are accepted.
+              </p>
+            </div>
+            <button type="button" data-dismiss-target="feedback-unsupported" class="font-label text-label-sm text-on-danger-surface hover:underline shrink-0">Dismiss</button>
+          </div>
+
+          <!-- Empty State (Shown when 0 files selected) -->
+          <div id="files-empty-state" class="hidden p-6 rounded border border-light-outline-variant bg-light-background text-center">
+            <p class="font-title text-body-md text-light-on-surface">No documents selected yet</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+              Drag files into the area above or click Browse Files to begin.
+            </p>
+          </div>
+
+          <!-- Selected Files Queue -->
+          <div id="selected-files-list" class="flex flex-col divide-y divide-light-outline-variant border border-light-outline-variant rounded bg-light-surface"></div>
+        </section>
+
+        <!-- Step 2 & Step 3: Category & Destination -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Step 2: Choose Document Category -->
+          <section aria-label="Step 2: Choose Document Category" class="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">2. Choose Document Category</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+                Select one of the two TEKO document categories.
+              </p>
+            </div>
+
+            <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <legend class="sr-only">Document Category</legend>
+              <label class="flex items-start gap-3 p-4 rounded border-2 border-light-primary bg-soft-blue/40 cursor-pointer transition-colors duration-state-change">
+                <input type="radio" name="document-category" value="requirements" checked class="mt-1 text-light-primary focus:ring-light-primary">
+                <div class="min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface block">Assessment Requirements</span>
+                  <span class="font-body text-body-sm text-light-on-primary-container mt-0.5 block">Application forms, self-assessment guides, admission slips</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-4 rounded border border-light-outline bg-light-surface hover:bg-light-surface-variant cursor-pointer transition-colors duration-state-change">
+                <input type="radio" name="document-category" value="results" class="mt-1 text-light-primary focus:ring-light-primary">
+                <div class="min-w-0">
+                  <span class="font-title text-title-sm text-light-on-surface block">Assessment Results</span>
+                  <span class="font-body text-body-sm text-light-on-primary-container mt-0.5 block">Rating sheets, competency summaries, CARS records</span>
+                </div>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Step 3: Confirm Destination -->
+          <section aria-label="Step 3: Confirm Destination" class="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">3. Confirm Destination</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+                Local folder for <span id="destination-category-label" class="font-label text-light-on-surface">Assessment Requirements</span>:
+              </p>
+
+              <div class="mt-3 p-3.5 rounded bg-light-background border border-light-outline-variant flex items-start gap-2.5">
+                <i data-lucide="folder" class="w-4 h-4 text-light-primary shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                <p id="destination-path-display" class="font-body text-body-sm text-light-on-surface break-words min-w-0">
+                  C:\TESDA\Assessments\2026\Requirements
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2 pt-2 border-t border-light-outline-variant">
+              <i data-lucide="shield-check" class="w-4 h-4 text-light-primary shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="font-body text-label-md text-light-on-surface-variant">
+                Original files are saved unchanged on your computer. TEKO never modifies document contents.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Step 4: Upload and Index -->
+        <section aria-label="Step 4: Upload and Index" class="bg-light-surface border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">4. Upload and Index</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+                Uploading saves original files locally; indexing extracts dates, assessors, and qualifications for review.
+              </p>
+            </div>
+            <button id="upload-index-btn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 shrink-0">
+              <i data-lucide="upload" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Upload and Index</span>
+            </button>
+          </div>
+
+          <!-- Separate Upload & Indexing Progress -->
+          <div id="processing-progress-panel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-light-outline-variant">
+            <div class="p-3.5 rounded bg-light-background border border-light-outline-variant flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 text-body-sm">
+                <span class="font-label text-light-on-surface">1. Upload to Local Folder</span>
+                <span id="upload-progress-pct" class="font-label text-light-primary tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-variant overflow-hidden">
+                <div id="upload-progress-bar" class="h-full bg-light-primary rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <span id="upload-step-state" class="font-body text-label-sm text-light-on-surface-variant">Waiting</span>
+            </div>
+
+            <div class="p-3.5 rounded bg-light-background border border-light-outline-variant flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 text-body-sm">
+                <span class="font-label text-light-on-surface">2. Extract &amp; Index in TEKO</span>
+                <span id="index-progress-pct" class="font-label text-light-primary tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-variant overflow-hidden">
+                <div id="index-progress-bar" class="h-full bg-information rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <span id="index-step-state" class="font-body text-label-sm text-light-on-surface-variant">Waiting</span>
+            </div>
+          </div>
+
+          <!-- Completed Summary Banner -->
+          <div id="upload-summary-banner" role="status" class="hidden p-4 rounded bg-success-surface border border-success-icon/30 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-success-icon shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <div class="flex flex-col gap-1">
+                <p class="font-title text-title-sm text-on-success-surface">Upload and indexing finished</p>
+                <p class="font-body text-body-sm text-on-success-surface">
+                  <strong id="summary-uploaded-count" class="font-label tabular-nums">3</strong> uploaded unchanged •
+                  <strong id="summary-indexed-count" class="font-label tabular-nums">3</strong> indexed •
+                  <strong id="summary-review-count" class="font-label tabular-nums">1</strong> needing information review (extracted fields are not marked Verified until reviewed).
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="../review-information/ReviewInformation-copy-87771f.html" class="px-3.5 py-2 rounded bg-light-surface border border-success-icon/35 text-on-success-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                Review Information
+              </a>
+              <a href="../documents/Documents.html" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue transition-colors duration-state-change">
+                View Documents
+              </a>
+            </div>
+          </div>
+
+          <!-- Partial Success State (Hidden design state) -->
+          <div id="feedback-partial" role="status" class="hidden p-4 rounded bg-warning-surface/40 border border-warning-icon/40 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-warning-icon shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <div>
+                <p class="font-title text-title-sm text-on-warning-surface">Completed with some extraction issues</p>
+                <p class="font-body text-body-sm text-on-warning-surface">2 files uploaded and indexed; 1 file failed text extraction and can be retried.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="px-3.5 py-2 rounded bg-light-surface border border-warning-icon/40 text-on-warning-surface font-label text-label-md hover:bg-warning-surface">Retry Failed</button>
+              <a href="../documents/Documents.html" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">View Documents</a>
+            </div>
+          </div>
+
+          <!-- Upload / Extraction Failure State (Hidden design state) -->
+          <div id="feedback-error" role="alert" class="hidden p-4 rounded bg-danger-surface/60 border border-danger/30 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              <i data-lucide="x-circle" class="w-5 h-5 text-danger shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+              <div>
+                <p class="font-title text-title-sm text-on-danger-surface">Upload or extraction failed</p>
+                <p class="font-body text-body-sm text-on-danger-surface">Could not access the destination folder or complete text extraction. Check folder permissions and retry.</p>
+              </div>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-surface border border-danger/35 text-on-danger-surface font-label text-label-md hover:bg-danger-surface shrink-0">
+              <i data-lucide="refresh-cw" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Retry</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

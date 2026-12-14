@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const searchForm = document.getElementById('dashboard-search-form');
+      const searchInput = document.getElementById('dashboard-search');
+      if (searchForm && searchInput) {
+        searchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const query = searchInput.value.trim();
+          const target = query
+            ? `../documents/Documents.html?q=${encodeURIComponent(query)}`
+            : '../documents/Documents.html';
+          window.location.href = target;
+        });
+      }
+
+      document.querySelectorAll('tr[data-row-href]').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('a, button')) return;
+          window.location.href = row.getAttribute('data-row-href');
+        });
+      });
+
+      // Simulated Scan Now state transition on Dashboard
+      const scanNowBtn = document.getElementById('quick-scan-now');
+      const stateReady = document.getElementById('monitoring-state-ready');
+      const stateScanning = document.getElementById('monitoring-state-scanning');
+      const stateCompleted = document.getElementById('monitoring-state-completed');
+      const stateError = document.getElementById('monitoring-state-error');
+      const retryScanBtn = document.getElementById('retry-scan-btn');
+
+      const runSimulatedScan = () => {
+        if (!stateReady || !stateScanning || !stateCompleted) return;
+        stateReady.classList.add('hidden');
+        stateCompleted.classList.add('hidden');
+        if (stateError) stateError.classList.add('hidden');
+        stateScanning.classList.remove('hidden');
+        setTimeout(() => {
+          stateScanning.classList.add('hidden');
+          stateCompleted.classList.remove('hidden');
+        }, 900);
+      };
+
+      if (scanNowBtn) scanNowBtn.addEventListener('click', runSimulatedScan);
+      if (retryScanBtn) retryScanBtn.addEventListener('click', runSimulatedScan);
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col">
+      <!-- Brand Identity -->
+      <div class="px-5 py-6 flex items-center gap-3 border-b border-light-primary/60">
+        <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-light-on-primary leading-tight" data-design-text-token="title-md">TEKO DMS</p>
+          <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5" data-design-text-token="body-sm">TESDA Assessment</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-8 min-[1400px]:px-10 py-7 min-[1400px]:py-8">
+      <div class="max-w-7xl mx-auto flex flex-col gap-7">
+        <!-- 4. Dashboard Header -->
+        <header class="flex items-start justify-between gap-6">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Dashboard</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">
+              Find TESDA assessment documents, upload new files, or check folders being monitored on this computer.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" aria-label="Notifications" title="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:bg-light-surface hover:text-light-on-surface border border-transparent hover:border-light-outline-variant transition-colors duration-state-change">
+              <i data-lucide="bell" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true"></span>
+            </button>
+            <button type="button" aria-label="Help and guide" title="Help and guide" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:bg-light-surface hover:text-light-on-surface border border-transparent hover:border-light-outline-variant transition-colors duration-state-change">
+              <i data-lucide="help-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+            </button>
+            <a href="../upload-document/UploadDocument-copy-00e83b.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="ml-1 inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change">
+              <i data-lucide="upload" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Upload Document</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- 5. Prominent Search Area (Primary Workflow) -->
+        <section aria-label="Search Documents" class="flex flex-col gap-2">
+          <label for="dashboard-search" class="font-label text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            Search All Documents
+          </label>
+          <form id="dashboard-search-form" action="../documents/Documents.html" method="get" class="flex items-stretch bg-light-surface border border-light-outline rounded-md overflow-hidden focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary transition-colors duration-state-change">
+            <div class="relative flex-1 flex items-center">
+              <span class="absolute left-4 text-light-on-surface-variant pointer-events-none" aria-hidden="true">
+                <i data-lucide="search" class="w-5 h-5" stroke-width="1.75"></i>
+              </span>
+              <input id="dashboard-search" name="q" type="search" placeholder="Search filenames, document contents, assessor names, or qualifications..." class="w-full pl-12 pr-4 py-3.5 bg-transparent border-0 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+            </div>
+            <button type="submit" class="inline-flex items-center justify-center px-7 py-3.5 bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change shrink-0 border-l border-light-primary">
+              <span data-design-text-token="label-lg">Search</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 6. Archive Summary (3 metrics, no charts) -->
+        <section aria-label="Archive Summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 min-[1400px]:gap-5">
+          <!-- Total Documents -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Total Documents</span>
+              <i data-lucide="files" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+            <p class="font-headline text-display-md text-light-on-surface tabular-nums leading-none" data-design-text-token="display-md">1,842</p>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-light-primary shrink-0" aria-hidden="true"></span>
+                <span>Assessment Requirements: <strong class="font-title text-light-on-surface">558</strong></span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm bg-soft-blue border border-light-primary/30 shrink-0" aria-hidden="true"></span>
+                <span>Assessment Results: <strong class="font-title text-light-on-surface">1,284</strong></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Needs Your Review (Restrained Amber Styling) -->
+          <div class="bg-warning-surface/35 border border-warning-icon/40 rounded-md p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-body-sm text-on-warning-surface" data-design-text-token="body-sm">Needs Your Review</span>
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-warning-surface text-on-warning-surface">
+                <i data-lucide="alert-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+            </div>
+            <p class="font-headline text-display-md text-on-warning-surface tabular-nums leading-none" data-design-text-token="display-md">18</p>
+            <div class="pt-2 border-t border-warning-icon/25 flex items-center justify-between gap-2">
+              <a href="../review-information/ReviewInformation-copy-87771f.html" class="font-label text-body-sm text-light-primary hover:underline inline-flex items-center gap-1" data-design-text-token="body-sm">
+                <span>Review Information</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Folder Monitoring (Distinguishes Selected vs Automatic Monitoring) -->
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Folder Monitoring</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                Active
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <p class="font-headline text-display-md text-light-on-surface tabular-nums leading-none" data-design-text-token="display-md">4</p>
+              <span class="font-body text-body-md text-light-on-surface-variant">Selected Folders</span>
+            </div>
+            <p class="pt-2 border-t border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              Automatic Monitoring: <strong class="font-title text-on-success-surface">Active</strong> (3 of 4 enabled)
+            </p>
+          </div>
+        </section>
+
+        <!-- 7. Quick Actions (Practical Application Commands) -->
+        <section aria-label="Quick Actions" class="flex flex-col gap-3">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Quick Actions</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 min-[1400px]:gap-5">
+            <a href="../upload-document/UploadDocument-copy-00e83b.html" class="bg-light-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-variant/60 rounded-md px-5 py-4 flex items-center gap-3.5 transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded bg-soft-blue text-light-primary flex items-center justify-center shrink-0">
+                <i data-lucide="upload" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Upload Document</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Add files from this computer</p>
+              </div>
+            </a>
+
+            <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="bg-light-surface border border-light-outline-variant hover:border-light-primary hover:bg-light-surface-variant/60 rounded-md px-5 py-4 flex items-center gap-3.5 transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded bg-light-surface-variant border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+                <i data-lucide="folder-cog" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Manage Folders</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Choose folders &amp; auto-monitoring</p>
+              </div>
+            </a>
+
+            <button id="quick-scan-now" type="button" data-action="scan-now" class="text-left bg-light-surface border border-light-primary/40 hover:border-light-primary hover:bg-soft-blue/25 rounded-md px-5 py-4 flex items-center gap-3.5 transition-colors duration-state-change">
+              <span class="w-9 h-9 rounded bg-light-background border border-light-primary/30 text-light-primary flex items-center justify-center shrink-0">
+                <i data-lucide="refresh-cw" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-sm text-light-primary" data-design-text-token="title-sm">Scan Now</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Check selected folders for new files</p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 8. Recent Documents -->
+        <section aria-label="Recent Documents" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Recent Documents</h2>
+            <a href="../documents/Documents.html" class="font-label text-label-md text-light-primary hover:underline inline-flex items-center gap-1" data-design-text-token="label-md">
+              <span>View all documents</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <!-- Default Populated Recent Documents Table -->
+          <div id="recent-documents-table-wrap" class="bg-light-surface border border-light-outline-variant rounded-md overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-variant border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-5 py-3.5 font-label text-body-sm text-light-on-surface-variant">Document Name</th>
+                  <th scope="col" class="px-4 py-3.5 font-label text-body-sm text-light-on-surface-variant">Category</th>
+                  <th scope="col" class="px-4 py-3.5 font-label text-body-sm text-light-on-surface-variant">Assessment Date</th>
+                  <th scope="col" class="px-4 py-3.5 font-label text-body-sm text-light-on-surface-variant">Status</th>
+                  <th scope="col" class="px-5 py-3.5 font-label text-body-sm text-light-on-surface-variant text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <!-- Row 1: PDF / Verified -->
+                <tr data-row-href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=smaw" class="cursor-pointer hover:bg-light-surface-variant/70 transition-colors duration-state-change">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <span class="w-8 h-8 rounded bg-soft-blue/70 flex items-center justify-center shrink-0" title="PDF document">
+                        <i data-lucide="file-text" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+                      </span>
+                      <div class="min-w-0 max-w-[220px] lg:max-w-[300px] min-[1400px]:max-w-[440px]">
+                        <a href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=smaw" class="font-title text-title-sm text-light-on-surface hover:text-light-primary block truncate">SMAW_NCII_Batch14_Results.pdf</a>
+                        <span class="font-body text-body-sm text-light-on-surface-variant block truncate">Engr. Roberto M. Santos • SMAW NC II</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Assessment Results</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">Dec 04, 2026</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-surface text-on-success-surface font-label text-label-md whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                      Verified
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <a href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=smaw" class="inline-block px-2.5 py-1 rounded font-label text-label-md text-light-primary hover:bg-soft-blue/60 transition-colors duration-state-change">Open</a>
+                  </td>
+                </tr>
+
+                <!-- Row 2: DOCX / Needs Review -->
+                <tr data-row-href="../review-information/ReviewInformation-copy-87771f.html?doc=cookery-docx" class="cursor-pointer hover:bg-light-surface-variant/70 transition-colors duration-state-change">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <span class="w-8 h-8 rounded bg-light-surface-variant border border-light-outline-variant flex items-center justify-center shrink-0" title="Word document">
+                        <i data-lucide="file-type" class="w-4 h-4 text-dark-blue" stroke-width="1.75" aria-hidden="true"></i>
+                      </span>
+                      <div class="min-w-0 max-w-[220px] lg:max-w-[300px] min-[1400px]:max-w-[440px]">
+                        <a href="../review-information/ReviewInformation-copy-87771f.html?doc=cookery-docx" class="font-title text-title-sm text-light-on-surface hover:text-light-primary block truncate">Cookery_NCII_Applicant_Checklist_09_Batch2026.docx</a>
+                        <span class="font-body text-body-sm text-light-on-surface-variant block truncate">Ma. Teresa L. Villanueva • Cookery NC II</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Assessment Requirements</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">Nov 28, 2026</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-md whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning-icon" aria-hidden="true"></span>
+                      Needs Review
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <a href="../review-information/ReviewInformation-copy-87771f.html?doc=cookery-docx" class="inline-block px-2.5 py-1 rounded font-label text-label-md text-light-primary hover:bg-soft-blue/60 transition-colors duration-state-change">Review</a>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Image Scan / Extraction Failed -->
+                <tr data-row-href="../review-information/ReviewInformation-copy-87771f.html?doc=scan-image" class="cursor-pointer hover:bg-light-surface-variant/70 transition-colors duration-state-change">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <span class="w-8 h-8 rounded bg-danger-surface/60 border border-danger/20 flex items-center justify-center shrink-0" title="Image scan">
+                        <i data-lucide="image" class="w-4 h-4 text-danger" stroke-width="1.75" aria-hidden="true"></i>
+                      </span>
+                      <div class="min-w-0 max-w-[220px] lg:max-w-[300px] min-[1400px]:max-w-[440px]">
+                        <a href="../review-information/ReviewInformation-copy-87771f.html?doc=scan-image" class="font-title text-title-sm text-light-on-surface hover:text-light-primary block truncate">Scan_20261125_EIM_Practical_Rating_Sheet.tiff</a>
+                        <span class="font-body text-body-sm text-light-on-surface-variant block truncate">Assessor not detected • EIM NC II</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Assessment Results</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface-variant whitespace-nowrap">Not detected</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-surface text-on-danger-surface font-label text-label-md whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true"></span>
+                      Extraction Failed
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <a href="../review-information/ReviewInformation-copy-87771f.html?doc=scan-image" class="inline-block px-2.5 py-1 rounded font-label text-label-md text-danger hover:bg-danger-surface transition-colors duration-state-change">Review</a>
+                  </td>
+                </tr>
+
+                <!-- Row 4: PDF / Unavailable -->
+                <tr data-row-href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=caregiving-unavailable" class="cursor-pointer hover:bg-light-surface-variant/70 transition-colors duration-state-change">
+                  <td class="px-5 py-3.5">
+                    <div class="flex items-center gap-3">
+                      <span class="w-8 h-8 rounded bg-light-surface-variant border border-light-outline-variant flex items-center justify-center shrink-0" title="Unavailable PDF file">
+                        <i data-lucide="file-warning" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                      </span>
+                      <div class="min-w-0 max-w-[220px] lg:max-w-[300px] min-[1400px]:max-w-[440px]">
+                        <a href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=caregiving-unavailable" class="font-title text-title-sm text-light-on-surface-variant hover:text-light-primary block truncate">Caregiving_NCII_Admission_Requirements_Archive.pdf</a>
+                        <span class="font-body text-body-sm text-light-on-surface-variant block truncate">RN Clarissa G. Mendoza • Caregiving NC II</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface">Assessment Requirements</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">Nov 21, 2026</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-variant border border-light-outline text-light-on-surface-variant font-label text-label-md whitespace-nowrap">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface-variant" aria-hidden="true"></span>
+                      Unavailable
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <a href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=caregiving-unavailable" class="inline-block px-2.5 py-1 rounded font-label text-label-md text-light-primary hover:bg-soft-blue/60 transition-colors duration-state-change">Open</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Functional State: Empty Archive -->
+          <div id="recent-documents-empty-wrap" class="hidden bg-light-surface border border-light-outline-variant rounded-md px-6 py-12 text-center flex flex-col items-center gap-3">
+            <span class="w-11 h-11 rounded bg-light-surface-variant border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+              <i data-lucide="folder-open" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+            <h3 class="font-title text-title-md text-light-on-surface">No documents have been indexed</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant max-w-md">
+              Upload your first TESDA assessment file or select local folders on this computer to begin indexing documents.
+            </p>
+            <div class="flex items-center gap-3 mt-1">
+              <a href="../upload-document/UploadDocument-copy-00e83b.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue transition-colors duration-state-change">
+                <i data-lucide="upload" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Upload Document</span>
+              </a>
+              <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                <i data-lucide="folder-cog" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Manage Folders</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Folder Monitoring Status & Design States -->
+        <section aria-label="Folder Monitoring Status" class="bg-light-surface border border-light-outline-variant rounded-md px-5 py-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <!-- State 1: Ready to Scan (Default) -->
+            <div id="monitoring-state-ready" class="flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-success-icon shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">
+                <strong class="font-title">Automatic Monitoring: Active</strong> — 3 monitored folders (of 4 selected) • Last completed scan: Dec 09, 2026 at 06:15 AM
+              </p>
+            </div>
+
+            <!-- State 2: Scanning (Design state — toggled by application) -->
+            <div id="monitoring-state-scanning" class="hidden flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                  <i data-lucide="loader-2" class="w-4 h-4 text-light-primary animate-spin shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span class="font-title text-body-md text-light-on-surface">Scanning selected folders...</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Processing local files</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full w-1/2 bg-light-primary rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- State 3: Scan Completed (Design state — toggled by application) -->
+            <div id="monitoring-state-completed" class="hidden flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-success-icon shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface tabular-nums">
+                <strong class="font-title text-on-success-surface">Scan Completed:</strong> Folder check finished • Up to date
+              </p>
+            </div>
+
+            <!-- State 4: Scan Error (Design state — toggled by application) -->
+            <div id="monitoring-state-error" class="hidden flex items-center gap-3 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-on-danger-surface">
+                <strong class="font-title">Scan Error:</strong> Could not access <span class="font-label">E:\TESDA_USB\</span>. Reconnect the drive or check folder permissions.
+              </p>
+              <button id="retry-scan-btn" type="button" class="px-3 py-1 rounded bg-danger-surface text-on-danger-surface border border-danger/30 font-label text-label-md hover:bg-danger/15 shrink-0">
+                Retry Scan
+              </button>
+            </div>
+
+            <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="font-label text-label-md text-light-primary hover:underline shrink-0 ml-auto">Folder Settings</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

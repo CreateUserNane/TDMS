@@ -1,0 +1,77 @@
+{
+  "name": "desktop",
+  "version": "1.0.1",
+  "description": "TESDA Document Management System",
+  "main": "main.js",
+  "scripts": {
+    "test": "npm run verify:poc",
+    "start": "electron .",
+    "verify:poc": "electron . --poc-smoke",
+    "build": "npm --prefix ../frontend/tdms-frontend run build && electron-builder --win nsis",
+    "package:win": "electron-builder --win nsis"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0"
+  },
+  "build": {
+    "appId": "ph.tesda.tdms",
+    "productName": "TDMS",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "services/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "!node_modules/@img/sharp-darwin-*/**",
+      "!node_modules/@img/sharp-linux-*/**",
+      "!node_modules/@img/sharp-freebsd-*/**",
+      "!node_modules/@img/sharp-win32-arm64-*/**",
+      "!node_modules/@img/sharp-win32-ia32-*/**",
+      "!node_modules/@img/sharp-libvips-darwin-*/**",
+      "!node_modules/@img/sharp-libvips-linux-*/**",
+      "!node_modules/@img/sharp-libvips-freebsd-*/**",
+      "!node_modules/@img/sharp-libvips-win32-arm64-*/**",
+      "!node_modules/@napi-rs/canvas-android-*/**",
+      "!node_modules/@napi-rs/canvas-darwin-*/**",
+      "!node_modules/@napi-rs/canvas-linux-*/**",
+      "!node_modules/@napi-rs/canvas-win32-arm64-*/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../frontend/tdms-frontend/dist/tdms-frontend/browser",
+        "to": "frontend"
+      },
+      {
+        "from": "../frontend/tdms-frontend/public/fonts/OFL-Poppins.txt",
+        "to": "licenses/OFL-Poppins.txt"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

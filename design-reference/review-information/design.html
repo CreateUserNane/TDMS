@@ -1,0 +1,595 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Information — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const queueItems = [
+        {
+          id: 'q1',
+          filename: 'Cookery_NCII_Applicant_Checklist_09.pdf',
+          reason: 'Confirm assessment date',
+          status: 'Needs Review',
+          category: 'Assessment Requirements',
+          snippet: '"...TESDA Competency Assessment Requirement Checklist — Qualification: <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">Cookery NC II</mark> | Scheduled Date: <mark class=\\"bg-warning-surface text-on-warning-surface px-1 rounded-sm\\">11/28/2026</mark> | Assessor: <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">Ma. Teresa L. Villanueva</mark>..."',
+          ocrFailed: false,
+          fields: {
+            date: { value: '2026-11-28', state: 'Needs Review', detected: '11/28/2026 (low confidence)' },
+            assessor: { value: 'Ma. Teresa L. Villanueva', state: 'AI Detected', detected: 'Ma. Teresa L. Villanueva' },
+            qualification: { value: 'Cookery NC II', state: 'AI Detected', detected: 'Cookery NC II' }
+          }
+        },
+        {
+          id: 'q2',
+          filename: 'Scan_20261119_RAC_Batch04.tiff',
+          reason: 'OCR failed — unreadable scan',
+          status: 'Extraction Failed',
+          category: 'Assessment Results',
+          snippet: '',
+          ocrFailed: true,
+          fields: {
+            date: { value: '', state: 'Missing', detected: 'Not detected' },
+            assessor: { value: '', state: 'Missing', detected: 'Not detected' },
+            qualification: { value: '', state: 'Missing', detected: 'Not detected' }
+          }
+        },
+        {
+          id: 'q3',
+          filename: 'Automotive_NCII_Result_Sheet_11.pdf',
+          reason: 'Multiple dates found',
+          status: 'Needs Review',
+          category: 'Assessment Results',
+          snippet: '"...Assessment Date: <mark class=\\"bg-warning-surface text-on-warning-surface px-1 rounded-sm\\">11/14/2026</mark> (Printed: 11/16/2026) | Qualification: <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">Automotive Servicing NC II</mark> | Assessor: <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">Engr. Noel P. Mendoza</mark>..."',
+          ocrFailed: false,
+          fields: {
+            date: { value: '2026-11-14', state: 'Needs Review', detected: '11/14/2026 vs 11/16/2026' },
+            assessor: { value: 'Engr. Noel P. Mendoza', state: 'AI Detected', detected: 'Engr. Noel P. Mendoza' },
+            qualification: { value: 'Automotive Servicing NC II', state: 'AI Detected', detected: 'Automotive Servicing NC II' }
+          }
+        },
+        {
+          id: 'q4',
+          filename: 'CSS_NCII_Practical_Eval_Batch03.pdf',
+          reason: 'Confirm assessor name',
+          status: 'Needs Review',
+          category: 'Assessment Results',
+          snippet: '"...Computer Systems Servicing <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">CSS NC II</mark> | Date: <mark class=\\"bg-soft-blue text-dark-blue px-1 rounded-sm\\">11/22/2026</mark> | Accredited Assessor: <mark class=\\"bg-warning-surface text-on-warning-surface px-1 rounded-sm\\">R. D. Bautista</mark>..."',
+          ocrFailed: false,
+          fields: {
+            date: { value: '2026-11-22', state: 'AI Detected', detected: '11/22/2026' },
+            assessor: { value: 'R. D. Bautista', state: 'Needs Review', detected: 'R. D. Bautista (abbreviated)' },
+            qualification: { value: 'CSS NC II', state: 'AI Detected', detected: 'CSS NC II' }
+          }
+        }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      const docParam = params.get('doc');
+      let activeId = (docParam && queueItems.some((q) => q.id === docParam)) ? docParam : 'q1';
+
+      const queueListEl = document.getElementById('review-queue-list');
+      const queueProgressEl = document.getElementById('queue-progress-indicator');
+      const docTitleEl = document.getElementById('active-doc-title');
+      const docCategorySubtitleEl = document.getElementById('active-doc-category-subtitle');
+      const openPreviewLink = document.getElementById('open-preview-link');
+      const categorySelect = document.getElementById('input-doc-category');
+      const dateInput = document.getElementById('input-assessment-date');
+      const assessorInput = document.getElementById('input-assessor-name');
+      const qualInput = document.getElementById('input-qualification');
+
+      const dateTagEl = document.getElementById('tag-assessment-date');
+      const assessorTagEl = document.getElementById('tag-assessor-name');
+      const qualTagEl = document.getElementById('tag-qualification');
+      const dateDetectedEl = document.getElementById('detected-assessment-date');
+      const assessorDetectedEl = document.getElementById('detected-assessor-name');
+      const qualDetectedEl = document.getElementById('detected-qualification');
+
+      const evidencePanel = document.getElementById('evidence-snippet-panel');
+      const evidenceText = document.getElementById('evidence-snippet-text');
+      const ocrFailedPanel = document.getElementById('ocr-failed-panel');
+
+      const actionFeedbackEl = document.getElementById('review-action-feedback');
+      const confirmSaveBtn = document.getElementById('confirm-save-btn');
+      const skipBtn = document.getElementById('skip-item-btn');
+      const unreadableBtn = document.getElementById('mark-unreadable-btn');
+
+      const applyTagStyle = (el, state) => {
+        if (!el) return;
+        el.textContent = state;
+        el.className = 'px-2 py-0.5 rounded font-label text-label-sm whitespace-nowrap shrink-0 ';
+        if (state === 'Teacher Verified') {
+          el.className += 'bg-success-surface text-on-success-surface';
+        } else if (state === 'Needs Review' || state === 'Missing') {
+          el.className += 'bg-warning-surface text-on-warning-surface';
+        } else {
+          el.className += 'bg-soft-blue text-dark-blue';
+        }
+      };
+
+      const applyInputBorder = (input, state) => {
+        if (!input) return;
+        input.classList.remove('border-warning', 'border-light-outline');
+        input.classList.add(state === 'Needs Review' || state === 'Missing' ? 'border-warning' : 'border-light-outline');
+      };
+
+      const statusDotClass = (status) => {
+        if (status === 'Teacher Verified') return 'bg-success-icon';
+        if (status === 'Extraction Failed' || status === 'Unreadable') return 'bg-danger';
+        return 'bg-warning-icon';
+      };
+
+      const renderQueue = () => {
+        if (!queueListEl) return;
+        const activeIdx = queueItems.findIndex((item) => item.id === activeId);
+        if (queueProgressEl) {
+          queueProgressEl.textContent = `${activeIdx >= 0 ? activeIdx + 1 : 1} of 18`;
+        }
+
+        queueListEl.innerHTML = queueItems.map((item) => {
+          const isSelected = item.id === activeId;
+          return `
+            <button type="button" data-queue-id="${item.id}" class="w-full text-left px-4 py-3.5 flex flex-col gap-1 transition-colors duration-state-change ${isSelected ? 'bg-soft-blue/50 border-l-4 border-light-primary' : 'hover:bg-light-surface-variant border-l-4 border-transparent'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-title text-body-md truncate ${isSelected ? 'text-light-primary' : 'text-light-on-surface'}">${item.filename}</span>
+                <span class="w-2 h-2 rounded-full shrink-0 ${statusDotClass(item.status)}" title="${item.status}" aria-hidden="true"></span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-label-sm">
+                <span class="${isSelected ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'} truncate">${item.reason}</span>
+                <span class="font-label ${isSelected ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'} shrink-0">${item.status}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        queueListEl.querySelectorAll('[data-queue-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeId = btn.getAttribute('data-queue-id') || 'q1';
+            if (actionFeedbackEl) actionFeedbackEl.classList.add('hidden');
+            renderQueue();
+            renderActiveItem();
+          });
+        });
+      };
+
+      const renderActiveItem = () => {
+        const item = queueItems.find((q) => q.id === activeId);
+        if (!item) return;
+
+        if (docTitleEl) docTitleEl.textContent = item.filename;
+        if (docCategorySubtitleEl) docCategorySubtitleEl.textContent = `Category: ${item.category}`;
+        if (categorySelect) categorySelect.value = item.category;
+        if (openPreviewLink) {
+          openPreviewLink.href = item.ocrFailed
+            ? '../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=scan-image'
+            : '../document-details/DocumentDetailsAndPreview-copy-d68a7c.html?doc=cookery-docx';
+        }
+
+        if (item.ocrFailed) {
+          if (evidencePanel) evidencePanel.classList.add('hidden');
+          if (ocrFailedPanel) ocrFailedPanel.classList.remove('hidden');
+        } else {
+          if (ocrFailedPanel) ocrFailedPanel.classList.add('hidden');
+          if (evidencePanel) evidencePanel.classList.remove('hidden');
+          if (evidenceText) evidenceText.innerHTML = item.snippet;
+        }
+
+        if (dateInput) dateInput.value = item.fields.date.value;
+        if (assessorInput) assessorInput.value = item.fields.assessor.value;
+        if (qualInput) qualInput.value = item.fields.qualification.value;
+
+        applyTagStyle(dateTagEl, item.fields.date.state);
+        applyTagStyle(assessorTagEl, item.fields.assessor.state);
+        applyTagStyle(qualTagEl, item.fields.qualification.state);
+        applyInputBorder(dateInput, item.fields.date.state);
+        applyInputBorder(assessorInput, item.fields.assessor.state);
+        applyInputBorder(qualInput, item.fields.qualification.state);
+
+        if (dateDetectedEl) dateDetectedEl.textContent = `AI Detected: ${item.fields.date.detected}`;
+        if (assessorDetectedEl) assessorDetectedEl.textContent = `AI Detected: ${item.fields.assessor.detected}`;
+        if (qualDetectedEl) qualDetectedEl.textContent = `AI Detected: ${item.fields.qualification.detected}`;
+      };
+
+      const showFeedback = (tone, title, detail) => {
+        if (!actionFeedbackEl) return;
+        actionFeedbackEl.classList.remove('hidden', 'bg-success-surface', 'border-success-icon/30', 'text-on-success-surface', 'bg-warning-surface/45', 'border-warning-icon/40', 'text-on-warning-surface', 'bg-danger-surface/60', 'border-danger/30', 'text-on-danger-surface');
+        if (tone === 'success') {
+          actionFeedbackEl.classList.add('bg-success-surface', 'border-success-icon/30', 'text-on-success-surface');
+        } else if (tone === 'danger') {
+          actionFeedbackEl.classList.add('bg-danger-surface/60', 'border-danger/30', 'text-on-danger-surface');
+        } else {
+          actionFeedbackEl.classList.add('bg-warning-surface/45', 'border-warning-icon/40', 'text-on-warning-surface');
+        }
+        actionFeedbackEl.innerHTML = `<strong class="font-label">${title}</strong> — ${detail}`;
+      };
+
+      const advanceToNext = () => {
+        const idx = queueItems.findIndex((q) => q.id === activeId);
+        if (idx >= 0 && idx < queueItems.length - 1) {
+          activeId = queueItems[idx + 1].id;
+          renderQueue();
+          renderActiveItem();
+        }
+      };
+
+      if (confirmSaveBtn) {
+        confirmSaveBtn.addEventListener('click', () => {
+          const item = queueItems.find((q) => q.id === activeId);
+          if (!item) return;
+          if (!dateInput?.value.trim() || !assessorInput?.value.trim() || !qualInput?.value.trim()) {
+            showFeedback('danger', 'Missing required fields', 'Enter Assessment Date, Assessor Name, and Qualification before confirming.');
+            return;
+          }
+          item.category = categorySelect?.value || item.category;
+          item.fields.date = { ...item.fields.date, value: dateInput.value, state: 'Teacher Verified' };
+          item.fields.assessor = { ...item.fields.assessor, value: assessorInput.value.trim(), state: 'Teacher Verified' };
+          item.fields.qualification = { ...item.fields.qualification, value: qualInput.value.trim(), state: 'Teacher Verified' };
+          item.status = 'Teacher Verified';
+          item.reason = 'Verified by teacher';
+
+          renderQueue();
+          renderActiveItem();
+          showFeedback('success', 'Saved as Teacher Verified', `${item.filename} metadata updated in TEKO. Original file unchanged.`);
+        });
+      }
+
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+          const item = queueItems.find((q) => q.id === activeId);
+          if (item) {
+            item.status = 'Needs Review';
+          }
+          advanceToNext();
+          showFeedback('warning', 'Skipped for now', 'The previous document remains pending review and was not marked verified.');
+        });
+      }
+
+      if (unreadableBtn) {
+        unreadableBtn.addEventListener('click', () => {
+          const item = queueItems.find((q) => q.id === activeId);
+          if (!item) return;
+          item.status = 'Unreadable';
+          item.reason = 'Flagged as unreadable';
+          renderQueue();
+          showFeedback('danger', 'Marked as Unreadable', 'Flagged for manual inspection or rescan. Uncertain extracted values were not verified.');
+        });
+      }
+
+      const retryOcrBtn = ocrFailedPanel?.querySelector('button');
+      if (retryOcrBtn) {
+        retryOcrBtn.addEventListener('click', () => {
+          showFeedback('warning', 'Retry OCR simulated', 'In the desktop application, TEKO re-runs local OCR on the scanned image without altering the original file.');
+        });
+      }
+
+      renderQueue();
+      renderActiveItem();
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col">
+      <!-- Brand Identity -->
+      <div class="px-5 py-6 flex items-center gap-3 border-b border-light-primary/60">
+        <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-light-on-primary leading-tight" data-design-text-token="title-md">TEKO DMS</p>
+          <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5" data-design-text-token="body-sm">TESDA Assessment</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-6 md:px-8 min-[1400px]:px-10 py-7 min-[1400px]:py-8">
+      <div class="max-w-7xl mx-auto flex flex-col gap-6">
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-light-outline-variant">
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Review Information</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">
+              Verify automatically detected dates, assessor names, and qualifications before marking records as Teacher Verified.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-md tabular-nums">
+              <span class="w-2 h-2 rounded-full bg-warning-icon" aria-hidden="true"></span>
+              18 items to check
+            </span>
+          </div>
+        </header>
+
+        <!-- Two-Column Queue + Verification Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left 4 cols: Document Review Queue -->
+          <section aria-label="Documents to Check" class="lg:col-span-4 bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-light-outline-variant bg-light-surface-variant flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface">Review Queue</span>
+              <span id="queue-progress-indicator" class="px-2 py-0.5 rounded bg-light-surface border border-light-outline-variant font-label text-label-sm text-light-on-surface tabular-nums">1 of 18</span>
+            </div>
+
+            <div class="p-3 border-b border-light-outline-variant bg-light-surface">
+              <label class="sr-only" for="queue-filter">Filter items</label>
+              <select id="queue-filter" class="w-full px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <option>All Items (18)</option>
+                <option>Check Assessment Date (7)</option>
+                <option>Check Assessor Name (6)</option>
+                <option>Hard to Read / OCR Failed (5)</option>
+              </select>
+            </div>
+
+            <div id="review-queue-list" class="divide-y divide-light-outline-variant"></div>
+
+            <!-- Hidden Design State: Empty Queue -->
+            <div id="queue-empty-state" class="hidden p-8 text-center flex flex-col items-center gap-2">
+              <i data-lucide="inbox" class="w-6 h-6 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <p class="font-title text-body-md text-light-on-surface">No matching documents</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Try selecting All Items in the filter above.</p>
+            </div>
+          </section>
+
+          <!-- Right 8 cols: Verification Form -->
+          <section aria-label="Confirm Document Details" class="lg:col-span-8 bg-light-surface border border-light-outline-variant rounded-md p-6 min-[1400px]:p-7 flex flex-col gap-5 min-w-0">
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-light-outline-variant">
+              <div class="min-w-0">
+                <h2 id="active-doc-title" class="font-headline text-headline-md text-light-on-surface truncate">Cookery_NCII_Applicant_Checklist_09.pdf</h2>
+                <p id="active-doc-category-subtitle" class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Category: Assessment Requirements</p>
+              </div>
+              <a id="open-preview-link" href="../document-details/DocumentDetailsAndPreview-copy-d68a7c.html" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change shrink-0">
+                <i data-lucide="eye" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Open Preview</span>
+              </a>
+            </div>
+
+            <!-- Action Feedback Banner -->
+            <div id="review-action-feedback" role="status" class="hidden p-3.5 rounded border text-body-sm font-body"></div>
+
+            <!-- Extracted-Text Evidence Panel -->
+            <div id="evidence-snippet-panel" class="p-4 rounded bg-light-background border border-light-outline-variant flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-light-on-surface">Text found at the top of this document:</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">AI Detected Evidence</span>
+              </div>
+              <p id="evidence-snippet-text" class="font-body text-body-sm text-light-on-surface leading-relaxed"></p>
+            </div>
+
+            <!-- OCR Failed / No Reliable Information Panel (Shown when OCR fails) -->
+            <div id="ocr-failed-panel" class="hidden p-4 rounded bg-danger-surface/55 border border-danger/30 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-start gap-3 min-w-0">
+                <i data-lucide="file-warning" class="w-5 h-5 text-danger shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-sm text-on-danger-surface">OCR failed — no reliable information extracted</p>
+                  <p class="font-body text-body-sm text-on-danger-surface mt-0.5">
+                    The scanned image could not be read clearly. Retry OCR, enter values manually below, or mark as unreadable.
+                  </p>
+                </div>
+              </div>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-light-surface border border-danger/35 text-on-danger-surface font-label text-label-md hover:bg-danger-surface shrink-0">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Retry OCR</span>
+              </button>
+            </div>
+
+            <!-- Document Classification (Visually separated from extracted assessment fields) -->
+            <div class="p-4 rounded bg-light-background border border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <label for="input-doc-category" class="font-label text-label-md text-light-on-surface block">Document Category</label>
+                <span class="font-body text-label-sm text-light-on-surface-variant">Folder classification in TEKO DMS</span>
+              </div>
+              <select id="input-doc-category" class="w-full sm:w-64 px-3.5 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <option value="Assessment Requirements">Assessment Requirements</option>
+                <option value="Assessment Results">Assessment Results</option>
+              </select>
+            </div>
+
+            <!-- Extracted Assessment Information Fields -->
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline text-title-md text-light-on-surface">Extracted Assessment Information</h3>
+                <span class="font-body text-label-sm text-light-on-surface-variant">Confirm or correct before saving</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-assessment-date" class="font-label text-label-md text-light-on-surface">Assessment Date</label>
+                    <span id="tag-assessment-date" class="px-2 py-0.5 rounded bg-warning-surface text-on-warning-surface font-label text-label-sm">Needs Review</span>
+                  </div>
+                  <input id="input-assessment-date" type="date" value="2026-11-28" class="w-full px-3.5 py-2.5 rounded bg-light-surface border border-warning text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="detected-assessment-date" class="font-body text-label-sm text-light-on-surface-variant tabular-nums">AI Detected: 11/28/2026 (low confidence)</span>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-assessor-name" class="font-label text-label-md text-light-on-surface">Assessor Name</label>
+                    <span id="tag-assessor-name" class="px-2 py-0.5 rounded bg-soft-blue text-dark-blue font-label text-label-sm">AI Detected</span>
+                  </div>
+                  <input id="input-assessor-name" type="text" value="Ma. Teresa L. Villanueva" class="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="detected-assessor-name" class="font-body text-label-sm text-light-on-surface-variant">AI Detected: Ma. Teresa L. Villanueva</span>
+                </div>
+
+                <div class="flex flex-col gap-1.5 md:col-span-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="input-qualification" class="font-label text-label-md text-light-on-surface">Qualification</label>
+                    <span id="tag-qualification" class="px-2 py-0.5 rounded bg-soft-blue text-dark-blue font-label text-label-sm">AI Detected</span>
+                  </div>
+                  <input id="input-qualification" type="text" value="Cookery NC II" class="w-full px-3.5 py-2.5 rounded bg-light-surface border border-light-outline text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="detected-qualification" class="font-body text-label-sm text-light-on-surface-variant">AI Detected: Cookery NC II</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <button id="mark-unreadable-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded text-danger hover:bg-danger-surface font-label text-label-md transition-colors duration-state-change">
+                <i data-lucide="flag" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Mark as Unreadable</span>
+              </button>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="skip-item-btn" type="button" class="px-4 py-2.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                  Skip for Now
+                </button>
+                <button id="confirm-save-btn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change">
+                  <i data-lucide="check-circle" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Confirm &amp; Save</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Hidden Design State: Completed Review (when 0 documents remain) -->
+        <section id="review-completed-state" aria-label="All Documents Reviewed" class="hidden bg-light-surface border border-light-outline-variant rounded-md p-10 text-center flex flex-col items-center gap-3">
+          <span class="w-11 h-11 rounded-full bg-success-surface text-success-icon flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">All documents have been reviewed</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-md">
+            There are no pending documents waiting for verification. Any newly uploaded or scanned files needing confirmation will appear here.
+          </p>
+          <a href="../documents/Documents.html" class="mt-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">
+            View Documents
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

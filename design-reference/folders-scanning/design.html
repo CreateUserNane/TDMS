@@ -1,0 +1,742 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folders &amp; Scanning — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      // More Actions dropdowns in table rows
+      const closeAllMenus = () => {
+        document.querySelectorAll('.folder-more-menu').forEach((menu) => menu.classList.add('hidden'));
+        document.querySelectorAll('.folder-more-btn').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+      };
+
+      document.querySelectorAll('.folder-more-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = btn.getAttribute('aria-controls');
+          const menu = targetId ? document.getElementById(targetId) : null;
+          const isOpen = menu && !menu.classList.contains('hidden');
+          closeAllMenus();
+          if (menu && !isOpen) {
+            menu.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      document.addEventListener('click', closeAllMenus);
+
+      // Copy / View full path helper
+      document.querySelectorAll('[data-copy-path]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const path = btn.getAttribute('data-copy-path') || '';
+          navigator.clipboard?.writeText(path).catch(() => {});
+          const label = btn.querySelector('.copy-label');
+          if (label) {
+            const orig = label.textContent;
+            label.textContent = 'Copied';
+            setTimeout(() => { label.textContent = orig; }, 1200);
+          }
+        });
+      });
+
+      // Toggle truncated vs full path inline
+      document.querySelectorAll('[data-toggle-path]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-path');
+          const pathEl = targetId ? document.getElementById(targetId) : null;
+          if (!pathEl) return;
+          const isTruncated = pathEl.classList.contains('truncate');
+          pathEl.classList.toggle('truncate', !isTruncated);
+          pathEl.classList.toggle('break-all', isTruncated);
+          btn.textContent = isTruncated ? 'Collapse' : 'Full path';
+        });
+      });
+
+      // Add / Edit Folder Modal
+      const addFolderModal = document.getElementById('add-folder-modal');
+      const addFolderBtn = document.getElementById('add-folder-btn');
+      const cancelAddFolderBtn = document.getElementById('cancel-add-folder-btn');
+      const addFolderForm = document.getElementById('add-folder-form');
+      const modalTitle = document.getElementById('add-folder-modal-title');
+      const modalSubmitBtn = document.getElementById('submit-add-folder-btn');
+      const folderPathInput = document.getElementById('input-folder-path');
+      const browseFolderBtn = document.getElementById('browse-folder-btn');
+
+      const openFolderModal = (mode = 'add', prefillPath = '') => {
+        if (!addFolderModal) return;
+        if (modalTitle) modalTitle.textContent = mode === 'edit' ? 'Edit Folder Settings' : 'Add Folder to Watch';
+        if (modalSubmitBtn) modalSubmitBtn.textContent = mode === 'edit' ? 'Save Settings' : 'Add Folder';
+        if (folderPathInput) {
+          folderPathInput.value = prefillPath || (mode === 'add' ? 'C:\\TESDA\\Assessments\\2026\\New_Batch' : '');
+        }
+        addFolderModal.classList.remove('hidden');
+      };
+
+      if (addFolderBtn) {
+        addFolderBtn.addEventListener('click', () => openFolderModal('add'));
+      }
+      if (cancelAddFolderBtn && addFolderModal) {
+        cancelAddFolderBtn.addEventListener('click', () => addFolderModal.classList.add('hidden'));
+      }
+      if (browseFolderBtn && folderPathInput) {
+        browseFolderBtn.addEventListener('click', () => {
+          folderPathInput.value = 'D:\\TESDA_Local_Archive\\Region_IV-A\\Batch_15';
+        });
+      }
+      if (addFolderForm && addFolderModal) {
+        addFolderForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          addFolderModal.classList.add('hidden');
+        });
+      }
+
+      document.querySelectorAll('[data-edit-folder]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeAllMenus();
+          openFolderModal('edit', btn.getAttribute('data-edit-folder') || '');
+        });
+      });
+
+      // Remove Folder Confirmation Modal
+      const removeModal = document.getElementById('remove-folder-modal');
+      const removePathLabel = document.getElementById('remove-folder-path');
+      const cancelRemoveBtn = document.getElementById('cancel-remove-folder-btn');
+      const confirmRemoveBtn = document.getElementById('confirm-remove-folder-btn');
+
+      document.querySelectorAll('[data-remove-folder]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeAllMenus();
+          if (removePathLabel) removePathLabel.textContent = btn.getAttribute('data-remove-folder') || '';
+          if (removeModal) removeModal.classList.remove('hidden');
+        });
+      });
+
+      if (cancelRemoveBtn && removeModal) {
+        cancelRemoveBtn.addEventListener('click', () => removeModal.classList.add('hidden'));
+      }
+      if (confirmRemoveBtn && removeModal) {
+        confirmRemoveBtn.addEventListener('click', () => removeModal.classList.add('hidden'));
+      }
+
+      // Simulated Scan All Folders & Rescan feedback
+      const scanAllBtn = document.getElementById('scan-all-btn');
+      const scanningRow = document.getElementById('state-scanning-row');
+      const runFolderScan = () => {
+        if (!scanningRow) return;
+        scanningRow.classList.remove('hidden');
+        setTimeout(() => {
+          scanningRow.classList.add('hidden');
+        }, 900);
+      };
+      if (scanAllBtn) scanAllBtn.addEventListener('click', runFolderScan);
+      document.querySelectorAll('tbody button').forEach((btn) => {
+        if (btn.textContent.trim() === 'Rescan') {
+          btn.addEventListener('click', runFolderScan);
+        }
+      });
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col">
+      <!-- Brand Identity -->
+      <div class="px-5 py-6 flex items-center gap-3 border-b border-light-primary/60">
+        <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-light-on-primary leading-tight" data-design-text-token="title-md">TEKO DMS</p>
+          <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5" data-design-text-token="body-sm">TESDA Assessment</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-6 md:px-8 min-[1400px]:px-10 py-7 min-[1400px]:py-8">
+      <div class="max-w-7xl mx-auto flex flex-col gap-6">
+        <!-- 1. Header and Actions -->
+        <header class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-light-outline-variant">
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Folders &amp; Scanning</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">
+              Choose local folders on this computer to watch automatically, or run a manual scan anytime.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="scan-all-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Scan All Folders Now</span>
+            </button>
+            <button id="add-folder-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <i data-lucide="folder-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Add Folder to Watch</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. Status Summary -->
+        <section aria-label="Folder Monitoring Summary" class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <span class="font-label text-label-md text-light-on-surface-variant block">Watched Folders</span>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">4</p>
+            </div>
+            <span class="w-10 h-10 rounded bg-soft-blue/60 text-light-primary flex items-center justify-center shrink-0">
+              <i data-lucide="folders" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <span class="font-label text-label-md text-light-on-surface-variant block">Indexed Files</span>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums mt-1">1,842</p>
+            </div>
+            <span class="w-10 h-10 rounded bg-light-surface-variant text-light-on-surface-variant flex items-center justify-center shrink-0">
+              <i data-lucide="file-check-2" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant rounded-md px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <span class="font-label text-label-md text-light-on-surface-variant block">Needs Attention</span>
+              <p class="font-headline text-headline-lg text-on-warning-surface tabular-nums mt-1">1</p>
+            </div>
+            <span class="w-10 h-10 rounded bg-warning-surface text-warning-icon flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+            </span>
+          </div>
+        </section>
+
+        <!-- 3. Watched Folders Table -->
+        <section aria-label="Watched Folders" class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Watched Folders on This Computer</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">
+              Original files remain in their local folders; TEKO only indexes copies of their metadata.
+            </p>
+          </div>
+
+          <div class="bg-light-surface border border-light-outline-variant rounded-md overflow-x-auto">
+            <table class="w-full min-w-[760px] text-left border-collapse">
+              <thead class="bg-light-surface-variant border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3.5 font-label text-label-md text-light-on-surface">Folder Location</th>
+                  <th scope="col" class="px-2.5 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap">Default Category</th>
+                  <th scope="col" class="px-2.5 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap">Monitoring Status</th>
+                  <th scope="col" class="px-2.5 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap">Indexed Files</th>
+                  <th scope="col" class="px-2.5 py-3.5 font-label text-label-md text-light-on-surface whitespace-nowrap">Last Scanned</th>
+                  <th scope="col" class="px-4 py-3.5 font-label text-label-md text-light-on-surface text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <!-- Row 1: Watching -->
+                <tr class="hover:bg-light-surface-variant/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4 max-w-[185px] min-[1400px]:max-w-[300px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="folder" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span id="path-1" class="font-title text-title-sm text-light-on-surface truncate" title="C:\TESDA\Assessments\2026\Results">C:\TESDA\Assessments\2026\Results</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-6 mt-1">
+                      <span class="font-body text-label-sm text-light-on-surface-variant">Includes subfolders</span>
+                      <button type="button" data-copy-path="C:\TESDA\Assessments\2026\Results" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap"><span class="copy-label">Copy path</span></button>
+                    </div>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface whitespace-nowrap">Assessment Results</td>
+                  <td class="px-3 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-surface text-on-success-surface font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                      Watching
+                    </span>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap">892</td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">Dec 10, 2026 • 6:15 AM</td>
+                  <td class="px-4 py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 relative">
+                      <button type="button" class="px-3 py-1.5 rounded bg-soft-blue text-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">Rescan</button>
+                      <button type="button" id="more-btn-1" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-1" class="folder-more-btn px-2.5 py-1.5 rounded border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-md inline-flex items-center gap-1">
+                        <span>More</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                      </button>
+                      <div id="more-menu-1" role="menu" class="folder-more-menu hidden absolute right-0 top-10 w-48 bg-light-surface border border-light-outline rounded-md shadow-sm py-1.5 z-20 text-left">
+                        <button type="button" role="menuitem" data-edit-folder="C:\TESDA\Assessments\2026\Results" class="w-full px-3.5 py-2 text-body-sm text-light-on-surface hover:bg-light-surface-variant flex items-center gap-2">
+                          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Edit Folder Settings</span>
+                        </button>
+                        <button type="button" role="menuitem" data-remove-folder="C:\TESDA\Assessments\2026\Results" class="w-full px-3.5 py-2 text-body-sm text-danger hover:bg-danger-surface flex items-center gap-2">
+                          <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Remove Folder</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Watching (long path with Full path toggle) -->
+                <tr class="hover:bg-light-surface-variant/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4 max-w-[185px] min-[1400px]:max-w-[300px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="folder" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span id="path-2" class="font-title text-title-sm text-light-on-surface truncate" title="C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements">C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-6 mt-1">
+                      <span class="font-body text-label-sm text-light-on-surface-variant">Includes subfolders</span>
+                      <button type="button" data-toggle-path="path-2" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap">Full path</button>
+                      <button type="button" data-copy-path="C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap"><span class="copy-label">Copy</span></button>
+                    </div>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface whitespace-nowrap">Assessment Requirements</td>
+                  <td class="px-3 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-surface text-on-success-surface font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                      Watching
+                    </span>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap">412</td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">Dec 10, 2026 • 6:14 AM</td>
+                  <td class="px-4 py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 relative">
+                      <button type="button" class="px-3 py-1.5 rounded bg-soft-blue text-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">Rescan</button>
+                      <button type="button" id="more-btn-2" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-2" class="folder-more-btn px-2.5 py-1.5 rounded border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-md inline-flex items-center gap-1">
+                        <span>More</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                      </button>
+                      <div id="more-menu-2" role="menu" class="folder-more-menu hidden absolute right-0 top-10 w-48 bg-light-surface border border-light-outline rounded-md shadow-sm py-1.5 z-20 text-left">
+                        <button type="button" role="menuitem" data-edit-folder="C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements" class="w-full px-3.5 py-2 text-body-sm text-light-on-surface hover:bg-light-surface-variant flex items-center gap-2">
+                          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Edit Folder Settings</span>
+                        </button>
+                        <button type="button" role="menuitem" data-remove-folder="C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements" class="w-full px-3.5 py-2 text-body-sm text-danger hover:bg-danger-surface flex items-center gap-2">
+                          <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Remove Folder</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Paused (Manual scan still available) -->
+                <tr class="hover:bg-light-surface-variant/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4 max-w-[185px] min-[1400px]:max-w-[300px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="folder" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span id="path-3" class="font-title text-title-sm text-light-on-surface truncate" title="D:\TESDA_Archive\2025_Assessments\Results">D:\TESDA_Archive\2025_Assessments\Results</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-6 mt-1">
+                      <span class="font-body text-label-sm text-light-on-surface-variant">Top folder only • Auto-watch off</span>
+                      <button type="button" data-copy-path="D:\TESDA_Archive\2025_Assessments\Results" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap"><span class="copy-label">Copy path</span></button>
+                    </div>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface whitespace-nowrap">Assessment Results</td>
+                  <td class="px-3 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-outline" aria-hidden="true"></span>
+                      Paused
+                    </span>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap">398</td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">Dec 08, 2026 • 4:20 PM</td>
+                  <td class="px-4 py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 relative">
+                      <button type="button" class="px-3 py-1.5 rounded bg-soft-blue text-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">Rescan</button>
+                      <button type="button" id="more-btn-3" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-3" class="folder-more-btn px-2.5 py-1.5 rounded border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-md inline-flex items-center gap-1">
+                        <span>More</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                      </button>
+                      <div id="more-menu-3" role="menu" class="folder-more-menu hidden absolute right-0 top-10 w-48 bg-light-surface border border-light-outline rounded-md shadow-sm py-1.5 z-20 text-left">
+                        <button type="button" role="menuitem" data-edit-folder="D:\TESDA_Archive\2025_Assessments\Results" class="w-full px-3.5 py-2 text-body-sm text-light-on-surface hover:bg-light-surface-variant flex items-center gap-2">
+                          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Edit Folder Settings</span>
+                        </button>
+                        <button type="button" role="menuitem" data-remove-folder="D:\TESDA_Archive\2025_Assessments\Results" class="w-full px-3.5 py-2 text-body-sm text-danger hover:bg-danger-surface flex items-center gap-2">
+                          <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Remove Folder</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Needs Attention -->
+                <tr class="hover:bg-light-surface-variant/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4 max-w-[185px] min-[1400px]:max-w-[300px]">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="alert-triangle" class="w-4 h-4 text-warning-icon shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span id="path-4" class="font-title text-title-sm text-light-on-surface truncate" title="C:\TESDA\Assessments\2026\Scanned_Admissions">C:\TESDA\Assessments\2026\Scanned_Admissions</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-6 mt-1">
+                      <span class="font-body text-label-sm text-on-warning-surface">2 scanned files could not be read</span>
+                      <button type="button" data-copy-path="C:\TESDA\Assessments\2026\Scanned_Admissions" class="font-label text-label-sm text-light-primary hover:underline whitespace-nowrap"><span class="copy-label">Copy path</span></button>
+                    </div>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface whitespace-nowrap">Assessment Requirements</td>
+                  <td class="px-3 py-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-warning-icon" aria-hidden="true"></span>
+                      Needs Attention
+                    </span>
+                  </td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface tabular-nums whitespace-nowrap">140</td>
+                  <td class="px-3 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">Dec 10, 2026 • 6:11 AM</td>
+                  <td class="px-4 py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5 relative">
+                      <button type="button" class="px-3 py-1.5 rounded bg-soft-blue text-light-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">Rescan</button>
+                      <button type="button" id="more-btn-4" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu-4" class="folder-more-btn px-2.5 py-1.5 rounded border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-variant font-label text-label-md inline-flex items-center gap-1">
+                        <span>More</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                      </button>
+                      <div id="more-menu-4" role="menu" class="folder-more-menu hidden absolute right-0 top-10 w-48 bg-light-surface border border-light-outline rounded-md shadow-sm py-1.5 z-20 text-left">
+                        <button type="button" role="menuitem" data-edit-folder="C:\TESDA\Assessments\2026\Scanned_Admissions" class="w-full px-3.5 py-2 text-body-sm text-light-on-surface hover:bg-light-surface-variant flex items-center gap-2">
+                          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Edit Folder Settings</span>
+                        </button>
+                        <button type="button" role="menuitem" data-remove-folder="C:\TESDA\Assessments\2026\Scanned_Admissions" class="w-full px-3.5 py-2 text-body-sm text-danger hover:bg-danger-surface flex items-center gap-2">
+                          <i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                          <span>Remove Folder</span>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Hidden Design State: Scanning Row -->
+                <tr id="state-scanning-row" class="hidden bg-soft-blue/20">
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="folder-sync" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span class="font-title text-title-sm text-light-on-surface">C:\TESDA\Assessments\2026\Results</span>
+                    </div>
+                    <span class="font-body text-label-sm text-light-primary pl-6 block">Checking for new or updated files...</span>
+                  </td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface">Assessment Results</td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-soft-blue text-dark-blue font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-primary" aria-hidden="true"></span>
+                      Scanning
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface tabular-nums">892</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant">In progress</td>
+                  <td class="px-5 py-4 text-right">
+                    <span class="font-label text-label-sm text-light-on-surface-variant">Scanning...</span>
+                  </td>
+                </tr>
+
+                <!-- Hidden Design State: Unavailable Folder Row -->
+                <tr id="state-unavailable-row" class="hidden bg-danger-surface/20">
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="folder-x" class="w-4 h-4 text-danger shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                      <span class="font-title text-title-sm text-light-on-surface">E:\External_Backup\TESDA_2025</span>
+                    </div>
+                    <span class="font-body text-label-sm text-on-danger-surface pl-6 block">Folder not found — drive may be disconnected</span>
+                  </td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface">Assessment Results</td>
+                  <td class="px-4 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-surface text-on-danger-surface font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true"></span>
+                      Unavailable
+                    </span>
+                  </td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface tabular-nums">215</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 02, 2026 • 9:05 AM</td>
+                  <td class="px-5 py-4 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Retry</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Hidden Design State: Empty Watched Folders -->
+            <div id="empty-folders-state" class="hidden p-10 text-center flex flex-col items-center gap-2.5 border-t border-light-outline-variant">
+              <span class="w-11 h-11 rounded bg-light-surface-variant border border-light-outline flex items-center justify-center text-light-on-surface-variant">
+                <i data-lucide="folder-plus" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface">No watched folders yet</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant max-w-md">
+                Add a local folder on your computer so TEKO can automatically watch for new assessment documents or scan on demand.
+              </p>
+              <button type="button" class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">
+                <i data-lucide="folder-plus" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Add Folder to Watch</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Recent Scan Activity -->
+        <section aria-label="Recent Scan Activity" class="flex flex-col gap-3">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Recent Scan Activity</h2>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
+            <!-- Completed Scan Entry -->
+            <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success-icon mt-2 shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="font-title text-body-md text-light-on-surface truncate">C:\TESDA\Assessments\2026\Results</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5 tabular-nums">
+                    3 new discovered • 2 updated • 0 failed/skipped
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-sm">Completed</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 10, 2026 • 6:15 AM</span>
+              </div>
+            </div>
+
+            <!-- Completed Scan Entry 2 -->
+            <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success-icon mt-2 shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="font-title text-body-md text-light-on-surface truncate">C:\Users\Instructor_Reyes\Documents\TESDA_2026\Region_IV-A\Requirements</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5 tabular-nums">
+                    1 new discovered • 0 updated • 0 failed/skipped
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-sm">Completed</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 10, 2026 • 6:14 AM</span>
+              </div>
+            </div>
+
+            <!-- Scan with Errors/Warnings Entry -->
+            <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-warning-icon mt-2 shrink-0" aria-hidden="true"></span>
+                <div class="min-w-0">
+                  <p class="font-title text-body-md text-light-on-surface truncate">C:\TESDA\Assessments\2026\Scanned_Admissions</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5 tabular-nums">
+                    4 new discovered • 1 updated • 2 failed (unreadable OCR scan)
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-sm">Completed with Errors</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 10, 2026 • 6:11 AM</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Folder Modal -->
+  <div id="add-folder-modal" role="dialog" aria-modal="true" aria-labelledby="add-folder-modal-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <form id="add-folder-form" class="w-full max-w-lg bg-light-surface border border-light-outline rounded-md p-6 flex flex-col gap-5 shadow-md">
+      <div class="border-b border-light-outline-variant pb-3">
+        <h3 id="add-folder-modal-title" class="font-headline text-title-md text-light-on-surface">Add Folder to Watch</h3>
+        <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">
+          Select a local folder on this computer to index into TEKO DMS.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="input-folder-path" class="font-label text-label-md text-light-on-surface">Selected Folder Location</label>
+          <div class="flex items-center gap-2">
+            <input id="input-folder-path" type="text" value="C:\TESDA\Assessments\2026\New_Batch" class="flex-1 min-w-0 px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <button id="browse-folder-btn" type="button" class="px-3.5 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant shrink-0">
+              Browse for Folder
+            </button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Default Category</span>
+          <select class="w-full px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <option value="requirements">Assessment Requirements</option>
+            <option value="results">Assessment Results</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-3 pt-1">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            <span>
+              <span class="font-label text-body-sm text-light-on-surface block">Include Subfolders</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant block">Scan nested qualification or batch folders inside this location.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            <span>
+              <span class="font-label text-body-sm text-light-on-surface block">Automatic Monitoring</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant block">Watch for new or updated files in the background. Disabling automatic monitoring does not disable manual scanning.</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-light-outline-variant">
+        <button id="cancel-add-folder-btn" type="button" class="px-4 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Cancel</button>
+        <button id="submit-add-folder-btn" type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">Add Folder</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Remove Folder Confirmation Modal -->
+  <div id="remove-folder-modal" role="dialog" aria-modal="true" aria-labelledby="remove-folder-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-light-surface border border-light-outline rounded-md p-6 flex flex-col gap-4 shadow-md">
+      <div class="flex items-start gap-3">
+        <span class="w-9 h-9 rounded bg-warning-surface border border-warning-icon/30 flex items-center justify-center text-warning-icon shrink-0">
+          <i data-lucide="folder-minus" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <h3 id="remove-folder-title" class="font-headline text-title-md text-light-on-surface">Remove Watched Folder?</h3>
+          <p id="remove-folder-path" class="font-label text-body-sm text-light-on-surface break-all"></p>
+          <ul class="font-body text-body-sm text-light-on-surface-variant list-disc pl-4 space-y-1 mt-1">
+            <li>This folder will no longer be monitored by TEKO.</li>
+            <li>Original files on your computer will remain untouched.</li>
+            <li>Existing indexed document records will not automatically be deleted.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-light-outline-variant">
+        <button id="cancel-remove-folder-btn" type="button" class="px-4 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Cancel</button>
+        <button id="confirm-remove-folder-btn" type="button" class="px-4 py-2 rounded bg-danger text-light-on-primary font-label text-label-md hover:bg-on-danger-surface">Remove Folder</button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,1141 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Details &amp; Preview — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: { 
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      // Collapsible sidebar for narrower desktop windows
+      const sidebar = document.getElementById('app-sidebar');
+      const sidebarToggle = document.getElementById('sidebar-toggle-btn');
+      const sidebarLabels = document.querySelectorAll('.sidebar-label');
+      if (sidebar && sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+          const isCollapsed = sidebar.classList.contains('w-20');
+          sidebar.classList.toggle('w-60', isCollapsed);
+          sidebar.classList.toggle('w-20', !isCollapsed);
+          sidebarLabels.forEach((el) => el.classList.toggle('hidden', !isCollapsed));
+          sidebarToggle.setAttribute('aria-expanded', String(isCollapsed));
+          sidebarToggle.setAttribute('aria-label', isCollapsed ? 'Collapse sidebar' : 'Expand sidebar');
+        });
+      }
+
+      // More Actions dropdown toggle
+      const moreBtn = document.getElementById('more-actions-btn');
+      const moreMenu = document.getElementById('more-actions-menu');
+      if (moreBtn && moreMenu) {
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !moreMenu.classList.contains('hidden');
+          moreMenu.classList.toggle('hidden', isOpen);
+          moreBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        document.addEventListener('click', () => {
+          moreMenu.classList.add('hidden');
+          moreBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      // Remove from TEKO Index confirmation modal
+      const openRemoveModalBtn = document.getElementById('open-remove-index-btn');
+      const removeModal = document.getElementById('remove-index-modal');
+      const cancelRemoveBtn = document.getElementById('cancel-remove-index-btn');
+      const confirmRemoveBtn = document.getElementById('confirm-remove-index-btn');
+      if (openRemoveModalBtn && removeModal && cancelRemoveBtn && confirmRemoveBtn) {
+        openRemoveModalBtn.addEventListener('click', () => {
+          if (moreMenu) moreMenu.classList.add('hidden');
+          removeModal.classList.remove('hidden');
+        });
+        cancelRemoveBtn.addEventListener('click', () => {
+          removeModal.classList.add('hidden');
+        });
+        confirmRemoveBtn.addEventListener('click', () => {
+          removeModal.classList.add('hidden');
+        });
+      }
+
+      // Full path toggle
+      const togglePathBtn = document.getElementById('toggle-full-path-btn');
+      const pathValue = document.getElementById('original-path-value');
+      if (togglePathBtn && pathValue) {
+        togglePathBtn.addEventListener('click', () => {
+          const isTruncated = pathValue.classList.contains('truncate');
+          pathValue.classList.toggle('truncate', !isTruncated);
+          pathValue.classList.toggle('break-all', isTruncated);
+          togglePathBtn.textContent = isTruncated ? 'Collapse path' : 'View full path';
+        });
+      }
+
+      // Assessment Information Edit / Validation / Save Confirmation
+      const editBtn = document.getElementById('edit-assessment-btn');
+      const cancelEditBtn = document.getElementById('cancel-assessment-btn');
+      const viewMode = document.getElementById('assessment-view-mode');
+      const editMode = document.getElementById('assessment-edit-mode');
+      const savedBanner = document.getElementById('assessment-saved-banner');
+      const validationSummary = document.getElementById('assessment-validation-summary');
+      const dateInput = document.getElementById('input-assessment-date');
+      const assessorInput = document.getElementById('input-assessor-name');
+      const qualInput = document.getElementById('input-qualification');
+      const dateDisplay = document.getElementById('display-assessment-date');
+      const assessorDisplay = document.getElementById('display-assessor-name');
+      const qualDisplay = document.getElementById('display-qualification');
+      const dateError = document.getElementById('error-assessment-date');
+      const assessorError = document.getElementById('error-assessor-name');
+      const qualError = document.getElementById('error-qualification');
+
+      const clearValidation = () => {
+        if (validationSummary) validationSummary.classList.add('hidden');
+        [
+          [dateInput, dateError],
+          [assessorInput, assessorError],
+          [qualInput, qualError]
+        ].forEach(([input, err]) => {
+          if (input) {
+            input.classList.remove('border-danger');
+            input.classList.add('border-light-outline');
+          }
+          if (err) err.classList.add('hidden');
+        });
+      };
+
+      if (editBtn && cancelEditBtn && viewMode && editMode) {
+        editBtn.addEventListener('click', () => {
+          clearValidation();
+          if (savedBanner) savedBanner.classList.add('hidden');
+          viewMode.classList.add('hidden');
+          editMode.classList.remove('hidden');
+          editBtn.classList.add('hidden');
+        });
+
+        cancelEditBtn.addEventListener('click', () => {
+          clearValidation();
+          editMode.classList.add('hidden');
+          viewMode.classList.remove('hidden');
+          editBtn.classList.remove('hidden');
+        });
+
+        editMode.addEventListener('submit', (e) => {
+          e.preventDefault();
+          clearValidation();
+          let hasError = false;
+
+          if (!dateInput || !dateInput.value.trim()) {
+            hasError = true;
+            if (dateInput) {
+              dateInput.classList.remove('border-light-outline');
+              dateInput.classList.add('border-danger');
+            }
+            if (dateError) dateError.classList.remove('hidden');
+          }
+          if (!assessorInput || !assessorInput.value.trim()) {
+            hasError = true;
+            if (assessorInput) {
+              assessorInput.classList.remove('border-light-outline');
+              assessorInput.classList.add('border-danger');
+            }
+            if (assessorError) assessorError.classList.remove('hidden');
+          }
+          if (!qualInput || !qualInput.value.trim()) {
+            hasError = true;
+            if (qualInput) {
+              qualInput.classList.remove('border-light-outline');
+              qualInput.classList.add('border-danger');
+            }
+            if (qualError) qualError.classList.remove('hidden');
+          }
+
+          if (hasError) {
+            if (validationSummary) validationSummary.classList.remove('hidden');
+            return;
+          }
+
+          if (dateDisplay && dateInput) {
+            const parsed = new Date(dateInput.value + 'T00:00:00');
+            dateDisplay.textContent = isNaN(parsed.getTime())
+              ? dateInput.value
+              : parsed.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          }
+          if (assessorDisplay && assessorInput) assessorDisplay.textContent = assessorInput.value.trim();
+          if (qualDisplay && qualInput) qualDisplay.textContent = qualInput.value.trim();
+
+          editMode.classList.add('hidden');
+          viewMode.classList.remove('hidden');
+          editBtn.classList.remove('hidden');
+          if (savedBanner) savedBanner.classList.remove('hidden');
+        });
+      }
+
+      // Preview Toolbar Controls (Page, Zoom, Fit, Fullscreen)
+      let currentPage = 1;
+      const totalPages = 8;
+      let currentZoom = 100;
+      const pageLabel = document.getElementById('preview-page-indicator');
+      const footerPageLabel = document.getElementById('preview-footer-page');
+      const prevPageBtn = document.getElementById('prev-page-btn');
+      const nextPageBtn = document.getElementById('next-page-btn');
+      const zoomLabel = document.getElementById('preview-zoom-indicator');
+      const zoomOutBtn = document.getElementById('zoom-out-btn');
+      const zoomInBtn = document.getElementById('zoom-in-btn');
+      const fitWidthBtn = document.getElementById('fit-width-btn');
+      const fitPageBtn = document.getElementById('fit-page-btn');
+      const previewSurface = document.getElementById('preview-pdf-state');
+      const previewSection = document.getElementById('preview-reader-section');
+      const fullscreenBtn = document.getElementById('fullscreen-preview-btn');
+
+      const updatePageDisplay = () => {
+        if (pageLabel) pageLabel.textContent = `${currentPage} of ${totalPages}`;
+        if (footerPageLabel) footerPageLabel.textContent = `Page ${currentPage} of ${totalPages}`;
+      };
+
+      const updateZoomDisplay = () => {
+        if (zoomLabel) zoomLabel.textContent = `${currentZoom}%`;
+        if (previewSurface) {
+          previewSurface.style.transform = `scale(${currentZoom / 100})`;
+          previewSurface.style.transformOrigin = 'top center';
+        }
+      };
+
+      if (prevPageBtn) {
+        prevPageBtn.addEventListener('click', () => {
+          if (currentPage > 1) {
+            currentPage -= 1;
+            updatePageDisplay();
+          }
+        });
+      }
+      if (nextPageBtn) {
+        nextPageBtn.addEventListener('click', () => {
+          if (currentPage < totalPages) {
+            currentPage += 1;
+            updatePageDisplay();
+          }
+        });
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => {
+          if (currentZoom > 75) {
+            currentZoom -= 10;
+            updateZoomDisplay();
+          }
+        });
+      }
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => {
+          if (currentZoom < 130) {
+            currentZoom += 10;
+            updateZoomDisplay();
+          }
+        });
+      }
+      if (fitWidthBtn && previewSurface) {
+        fitWidthBtn.addEventListener('click', () => {
+          currentZoom = 100;
+          previewSurface.classList.remove('max-w-[600px]');
+          previewSurface.classList.add('max-w-[740px]');
+          updateZoomDisplay();
+        });
+      }
+      if (fitPageBtn && previewSurface) {
+        fitPageBtn.addEventListener('click', () => {
+          currentZoom = 90;
+          previewSurface.classList.remove('max-w-[740px]');
+          previewSurface.classList.add('max-w-[600px]');
+          updateZoomDisplay();
+        });
+      }
+      if (fullscreenBtn && previewSection) {
+        fullscreenBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            previewSection.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        });
+      }
+
+      // Prototype Action Feedback Banner
+      const actionFeedback = document.getElementById('details-action-feedback');
+      const actionFeedbackText = document.getElementById('details-action-feedback-text');
+      const dismissActionFeedback = document.getElementById('dismiss-details-action-feedback');
+      const showActionNotice = (msg) => {
+        if (!actionFeedback || !actionFeedbackText) return;
+        actionFeedbackText.textContent = msg;
+        actionFeedback.classList.remove('hidden');
+      };
+      if (dismissActionFeedback && actionFeedback) {
+        dismissActionFeedback.addEventListener('click', () => actionFeedback.classList.add('hidden'));
+      }
+
+      document.querySelectorAll('[data-sim-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-sim-action');
+          if (moreMenu) moreMenu.classList.add('hidden');
+          if (action === 'print') {
+            showActionNotice('Simulated print preview opened for the selected document (prototype only — no physical print job sent).');
+          } else if (action === 'open-original') {
+            showActionNotice('Simulated launch of the original local file in its default desktop viewer (prototype preview).');
+          } else if (action === 'reveal') {
+            showActionNotice('Simulated File Explorer highlight at the original local folder path (prototype preview).');
+          } else if (action === 'retry-extraction') {
+            showActionNotice('Simulated text/OCR extraction retry completed. Review extracted fields before marking Verified.');
+          } else if (action === 'locate') {
+            showActionNotice('Simulated folder picker opened to relink the moved file (prototype preview).');
+          } else if (action === 'rescan') {
+            showActionNotice('Simulated folder rescan completed; file availability checked against watched folders.');
+          }
+        });
+      });
+
+      // Prototype ?doc= state switching (PDF, DOCX, Image, Unavailable)
+      const docParam = new URLSearchParams(window.location.search).get('doc');
+      const docConfigs = {
+        smaw: {
+          title: 'SMAW_NCII_Batch14_Results.pdf',
+          category: 'Assessment Results',
+          status: 'Verified',
+          preview: 'pdf',
+          date: 'November 28, 2026',
+          dateInput: '2026-11-28',
+          assessor: 'Engr. Roberto M. Santos',
+          qual: 'SMAW NC II',
+          path: 'C:\\TESDA\\Assessments\\2026\\Region_IV-A\\Results\\SMAW_NCII_Batch14_Results.pdf'
+        },
+        'cookery-docx': {
+          title: 'Cookery_NCII_Applicant_Checklist_09.docx',
+          category: 'Assessment Requirements',
+          status: 'Needs Review',
+          preview: 'docx',
+          date: 'November 28, 2026',
+          dateInput: '2026-11-28',
+          assessor: 'Ma. Teresa L. Villanueva',
+          qual: 'Cookery NC II',
+          path: 'C:\\TESDA\\Assessments\\2026\\Requirements\\Cookery_NCII_Applicant_Checklist_09.docx'
+        },
+        eim: {
+          title: 'EIM_NCII_Practical_Rating_Sheet.pdf',
+          category: 'Assessment Results',
+          status: 'Verified',
+          preview: 'pdf',
+          date: 'November 25, 2026',
+          dateInput: '2026-11-25',
+          assessor: 'Engr. Danilo P. Bautista',
+          qual: 'EIM NC II',
+          path: 'C:\\TESDA\\Assessments\\2026\\Results\\EIM_NCII_Practical_Rating_Sheet.pdf'
+        },
+        'caregiving-docx': {
+          title: 'Caregiving_NCII_Admission_Requirements.docx',
+          category: 'Assessment Requirements',
+          status: 'Verified',
+          preview: 'docx',
+          date: 'November 21, 2026',
+          dateInput: '2026-11-21',
+          assessor: 'RN Clarissa G. Mendoza',
+          qual: 'Caregiving NC II',
+          path: 'C:\\TESDA\\Assessments\\2026\\Requirements\\Caregiving_NCII_Admission_Requirements.docx'
+        },
+        'scan-image': {
+          title: 'Scan_20261119_RAC_Batch04.tiff',
+          category: 'Assessment Results',
+          status: 'Extraction Failed',
+          preview: 'image',
+          date: 'Not detected',
+          dateInput: '',
+          assessor: 'Not detected',
+          qual: 'RAC Servicing NC II',
+          path: 'C:\\TESDA\\Assessments\\2026\\Results\\Scan_20261119_RAC_Batch04.tiff'
+        },
+        'caregiving-unavailable': {
+          title: 'Caregiving_NCII_Admission_Requirements_Archive.pdf',
+          category: 'Assessment Requirements',
+          status: 'Unavailable',
+          preview: 'unavailable',
+          date: 'November 21, 2026',
+          dateInput: '2026-11-21',
+          assessor: 'RN Clarissa G. Mendoza',
+          qual: 'Caregiving NC II',
+          path: 'E:\\TESDA_USB\\Caregiving_NCII_Admission_Requirements_Archive.pdf'
+        },
+        'automotive-unavailable': {
+          title: 'Automotive_NCII_2025_Summary_Archive.pdf',
+          category: 'Assessment Results',
+          status: 'Unavailable',
+          preview: 'unavailable',
+          date: 'October 14, 2025',
+          dateInput: '2025-10-14',
+          assessor: 'Engr. Marco V. Reyes',
+          qual: 'Automotive NC II',
+          path: 'D:\\TESDA_Archive\\2025_Assessments\\Automotive_NCII_2025_Summary_Archive.pdf'
+        }
+      };
+
+      const cfg = docParam && docConfigs[docParam];
+      if (cfg) {
+        const h1 = document.getElementById('details-doc-title');
+        const catBadge = document.getElementById('details-doc-category-badge');
+        const statusBadge = document.getElementById('details-doc-status-badge');
+        if (h1) h1.textContent = cfg.title;
+        if (catBadge) catBadge.textContent = cfg.category;
+        if (statusBadge) {
+          statusBadge.textContent = cfg.status;
+          if (cfg.status === 'Verified') {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-md shrink-0';
+          } else if (cfg.status === 'Needs Review') {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-md shrink-0';
+          } else if (cfg.status === 'Extraction Failed') {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-danger-surface text-on-danger-surface font-label text-label-md shrink-0';
+          } else {
+            statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-variant border border-light-outline text-light-on-surface-variant font-label text-label-md shrink-0';
+          }
+        }
+
+        const pdfEl = document.getElementById('preview-pdf-state');
+        const docxEl = document.getElementById('preview-docx-state');
+        const imgEl = document.getElementById('preview-image-state');
+        const unavailEl = document.getElementById('preview-unavailable-state');
+        [pdfEl, docxEl, imgEl, unavailEl].forEach((el) => el?.classList.add('hidden'));
+        if (cfg.preview === 'pdf') pdfEl?.classList.remove('hidden');
+        if (cfg.preview === 'docx') docxEl?.classList.remove('hidden');
+        if (cfg.preview === 'image') imgEl?.classList.remove('hidden');
+        if (cfg.preview === 'unavailable') unavailEl?.classList.remove('hidden');
+
+        const isUnavailable = cfg.status === 'Unavailable';
+        document.querySelectorAll('[data-available-action="true"]').forEach((el) => {
+          el.classList.toggle('hidden', isUnavailable);
+        });
+        document.getElementById('available-file-actions')?.classList.toggle('hidden', isUnavailable);
+        document.getElementById('unavailable-file-actions')?.classList.toggle('hidden', !isUnavailable);
+
+        document.getElementById('status-needs-review')?.classList.toggle('hidden', cfg.status !== 'Needs Review');
+        document.getElementById('status-extraction-failed')?.classList.toggle('hidden', cfg.status !== 'Extraction Failed');
+        document.getElementById('status-unavailable')?.classList.toggle('hidden', cfg.status !== 'Unavailable');
+        document.getElementById('extraction-warning-box')?.classList.toggle('hidden', cfg.status !== 'Extraction Failed');
+
+        if (dateDisplay) dateDisplay.textContent = cfg.date;
+        if (assessorDisplay) assessorDisplay.textContent = cfg.assessor;
+        if (qualDisplay) qualDisplay.textContent = cfg.qual;
+        if (dateInput) dateInput.value = cfg.dateInput;
+        if (assessorInput) assessorInput.value = cfg.assessor === 'Not detected' ? '' : cfg.assessor;
+        if (qualInput) qualInput.value = cfg.qual;
+        if (pathValue) {
+          pathValue.textContent = cfg.path;
+          pathValue.setAttribute('title', cfg.path);
+        }
+        const unavailPath = document.getElementById('unavailable-preview-path');
+        if (unavailPath) unavailPath.textContent = cfg.path;
+      }
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Collapsible Left Sidebar (240px expanded / 80px compact) -->
+    <aside id="app-sidebar" class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col transition-all duration-state-change">
+      <!-- Brand Identity & Collapse Toggle -->
+      <div class="px-4 py-5 flex items-center justify-between gap-2 border-b border-light-primary/60">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+          </div>
+          <div class="min-w-0 sidebar-label">
+            <p class="font-headline text-title-md text-light-on-primary leading-tight truncate" data-design-text-token="title-md">TEKO DMS</p>
+            <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5 truncate" data-design-text-token="body-sm">TESDA Assessment</p>
+          </div>
+        </div>
+        <button id="sidebar-toggle-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse or expand sidebar" class="w-7 h-7 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+          <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" title="Dashboard" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="sidebar-label truncate" data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" title="Documents" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="sidebar-label truncate" data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" title="Upload Document" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="sidebar-label truncate" data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" title="Folders &amp; Scanning" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="sidebar-label truncate" data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" title="Review Information" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span class="sidebar-label truncate" data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="sidebar-label px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" title="Settings" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span class="sidebar-label truncate" data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-5 md:px-7 min-[1400px]:px-10 py-6 min-[1400px]:py-8">
+      <div class="max-w-7xl mx-auto flex flex-col gap-6">
+        <!-- 3. Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-light-outline-variant">
+          <div class="flex flex-col gap-2 min-w-0">
+            <div class="flex flex-wrap items-center gap-3 text-body-sm">
+              <a href="../documents/Documents.html" class="inline-flex items-center gap-1.5 font-label text-light-primary hover:underline">
+                <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                <span>Back to Documents</span>
+              </a>
+              <span class="text-light-outline" aria-hidden="true">|</span>
+              <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-body text-light-on-surface-variant">
+                <a href="../documents/Documents.html" class="hover:text-light-primary hover:underline">Documents</a>
+                <span aria-hidden="true">/</span>
+                <span class="text-light-on-surface font-label">Document Details</span>
+              </nav>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 min-w-0">
+              <h1 id="details-doc-title" class="font-headline text-headline-lg text-light-on-surface truncate max-w-full" data-design-text-token="headline-lg">
+                SMAW_NCII_Batch14_Results.pdf
+              </h1>
+              <span id="details-doc-category-badge" class="px-2.5 py-0.5 rounded bg-light-surface-variant border border-light-outline-variant font-label text-label-md text-light-on-surface shrink-0">
+                Assessment Results
+              </span>
+              <span id="details-doc-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-md shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                Verified
+              </span>
+            </div>
+          </div>
+
+          <!-- Practical Document Actions (hidden automatically when original file is unavailable) -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button data-available-action="true" data-sim-action="print" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+              <i data-lucide="printer" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Print</span>
+            </button>
+
+            <div class="relative">
+              <button id="more-actions-btn" type="button" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                <span>More Actions</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+              </button>
+              <div id="more-actions-menu" role="menu" class="hidden absolute right-0 mt-1.5 w-64 bg-light-surface border border-light-outline rounded-md shadow-sm py-1.5 z-20">
+                <button data-sim-action="reveal" type="button" role="menuitem" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-body-sm text-light-on-surface hover:bg-light-surface-variant">
+                  <i data-lucide="folder-open" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Reveal in File Explorer</span>
+                </button>
+                <button data-sim-action="retry-extraction" type="button" role="menuitem" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-body-sm text-light-on-surface hover:bg-light-surface-variant">
+                  <i data-lucide="refresh-cw" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Retry Extraction</span>
+                </button>
+                <div class="my-1 border-t border-light-outline-variant"></div>
+                <button id="open-remove-index-btn" type="button" role="menuitem" class="w-full px-3.5 py-2 text-left flex items-start gap-2.5 text-body-sm text-danger hover:bg-danger-surface">
+                  <i data-lucide="trash-2" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                  <span class="flex flex-col">
+                    <span class="font-label">Remove from TEKO Index</span>
+                    <span class="text-label-sm text-light-on-surface-variant">Removes from TEKO only; original file stays on disk</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <button data-available-action="true" data-sim-action="open-original" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change">
+              <i data-lucide="external-link" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Open Original</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="details-action-feedback" role="status" class="hidden px-4 py-3 rounded bg-soft-blue/45 border border-light-primary/25 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="info" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span id="details-action-feedback-text" class="font-body text-body-sm text-dark-blue"></span>
+          </div>
+          <button id="dismiss-details-action-feedback" type="button" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface shrink-0">Dismiss</button>
+        </div>
+
+        <!-- 4. Two-Column Desktop Layout (Left ~67% Preview / Right ~33% Information) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column (8 cols / ~67%): Document Preview Reader -->
+          <section id="preview-reader-section" aria-label="Document Preview" class="lg:col-span-8 bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col min-w-0">
+            <!-- Reader Toolbar -->
+            <div class="px-4 py-2.5 bg-light-surface-variant border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2.5">
+              <!-- Page Navigation -->
+              <div class="flex items-center gap-1.5">
+                <button id="prev-page-btn" type="button" aria-label="Previous page" title="Previous page" class="w-8 h-8 rounded bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  <i data-lucide="chevron-left" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+                <span id="preview-page-indicator" class="font-label text-body-sm text-light-on-surface tabular-nums px-2">1 of 8</span>
+                <button id="next-page-btn" type="button" aria-label="Next page" title="Next page" class="w-8 h-8 rounded bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  <i data-lucide="chevron-right" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <!-- Zoom & Fit Controls -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="zoom-out-btn" type="button" aria-label="Zoom out" title="Zoom out" class="w-8 h-8 rounded bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  <i data-lucide="zoom-out" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+                <span id="preview-zoom-indicator" class="font-label text-body-sm text-light-on-surface tabular-nums px-1.5">100%</span>
+                <button id="zoom-in-btn" type="button" aria-label="Zoom in" title="Zoom in" class="w-8 h-8 rounded bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  <i data-lucide="zoom-in" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+
+                <span class="w-px h-5 bg-light-outline mx-1 hidden sm:inline-block" aria-hidden="true"></span>
+
+                <button id="fit-width-btn" type="button" class="px-2.5 py-1 rounded bg-light-surface border border-light-outline font-label text-label-md text-light-on-surface hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  Fit to width
+                </button>
+                <button id="fit-page-btn" type="button" class="px-2.5 py-1 rounded bg-light-surface border border-light-outline font-label text-label-md text-light-on-surface hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  Fit to page
+                </button>
+                <button id="fullscreen-preview-btn" type="button" aria-label="Full-screen preview" title="Full-screen preview" class="w-8 h-8 rounded bg-light-surface border border-light-outline flex items-center justify-center text-light-on-surface-variant hover:text-light-primary hover:border-light-primary transition-colors duration-state-change">
+                  <i data-lucide="maximize-2" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Reader Viewport: application mounts the selected local file (PDF/DOCX/image) here -->
+            <div data-preview-renderer="original-document" class="p-6 min-[1400px]:p-8 bg-light-background flex justify-center overflow-auto">
+              <!-- State A: PDF Preview (Active Default) -->
+              <div id="preview-pdf-state" class="w-full max-w-[740px] bg-light-surface border border-light-outline rounded-sm p-7 min-[1400px]:p-9 flex flex-col gap-6 transition-transform duration-state-change">
+                <div class="border-b border-light-outline-variant pb-4 flex items-start justify-between gap-4">
+                  <div>
+                    <p class="font-label text-label-md text-light-primary uppercase">Republic of the Philippines • TESDA</p>
+                    <h2 class="font-headline text-headline-md text-light-on-surface mt-1">Competency Assessment Results Summary</h2>
+                    <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Region IV-A Provincial Training Center • Batch 14</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded bg-soft-blue text-dark-blue font-label text-label-md tabular-nums shrink-0">TESDA-OP-CO-05</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 text-body-sm bg-light-background/70 border border-light-outline-variant rounded p-4">
+                  <div>
+                    <span class="font-label text-label-md text-light-on-surface-variant block">Qualification</span>
+                    <span class="font-title text-title-sm text-light-on-surface">SMAW NC II</span>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-md text-light-on-surface-variant block">Assessment Date</span>
+                    <span class="font-title text-title-sm text-light-on-surface tabular-nums">November 28, 2026</span>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-md text-light-on-surface-variant block">Accredited Assessor</span>
+                    <span class="font-title text-title-sm text-light-on-surface">Engr. Roberto M. Santos</span>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-md text-light-on-surface-variant block">Accreditation No.</span>
+                    <span class="font-title text-title-sm text-light-on-surface tabular-nums">CA-2026-04192</span>
+                  </div>
+                </div>
+
+                <table class="w-full text-left border-collapse border border-light-outline-variant text-body-sm">
+                  <thead class="bg-light-surface-variant">
+                    <tr>
+                      <th class="px-3.5 py-2.5 border-b border-light-outline-variant font-label text-label-md text-light-on-surface">Candidate Name</th>
+                      <th class="px-3.5 py-2.5 border-b border-light-outline-variant font-label text-label-md text-light-on-surface">Reference No.</th>
+                      <th class="px-3.5 py-2.5 border-b border-light-outline-variant font-label text-label-md text-light-on-surface">Assessment Result</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td class="px-3.5 py-2.5 text-light-on-surface">Dela Cruz, Marco A.</td>
+                      <td class="px-3.5 py-2.5 text-light-on-surface-variant tabular-nums">26-041-0018</td>
+                      <td class="px-3.5 py-2.5 font-label text-on-success-surface">Competent</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-2.5 text-light-on-surface">Reyes, Joshua V.</td>
+                      <td class="px-3.5 py-2.5 text-light-on-surface-variant tabular-nums">26-041-0019</td>
+                      <td class="px-3.5 py-2.5 font-label text-on-success-surface">Competent</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-2.5 text-light-on-surface">Mendoza, Carlo B.</td>
+                      <td class="px-3.5 py-2.5 text-light-on-surface-variant tabular-nums">26-041-0020</td>
+                      <td class="px-3.5 py-2.5 font-label text-on-success-surface">Competent</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-2.5 text-light-on-surface">Alvarez, Kevin T.</td>
+                      <td class="px-3.5 py-2.5 text-light-on-surface-variant tabular-nums">26-041-0021</td>
+                      <td class="px-3.5 py-2.5 font-label text-on-warning-surface">Not Yet Competent</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-2.5 text-light-on-surface">Villanueva, Paolo D.</td>
+                      <td class="px-3.5 py-2.5 text-light-on-surface-variant tabular-nums">26-041-0022</td>
+                      <td class="px-3.5 py-2.5 font-label text-on-success-surface">Competent</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="pt-4 border-t border-light-outline-variant flex items-end justify-between gap-6 text-body-sm">
+                  <div>
+                    <p class="font-body text-light-on-surface-variant">Certified Correct:</p>
+                    <p class="font-title text-light-on-surface mt-3">Engr. Roberto M. Santos</p>
+                    <p class="font-body text-light-on-surface-variant">Competency Assessor • SMAW NC II</p>
+                  </div>
+                  <p id="preview-footer-page" class="font-body text-light-on-surface-variant tabular-nums">Page 1 of 8</p>
+                </div>
+              </div>
+
+              <!-- State B: DOCX Representation (Hidden design state) -->
+              <div id="preview-docx-state" class="hidden w-full max-w-[740px] bg-light-surface border border-light-outline rounded-sm p-8 flex flex-col gap-5">
+                <div class="flex items-center justify-between border-b border-light-outline-variant pb-4">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded bg-light-surface-variant border border-light-outline flex items-center justify-center">
+                      <i data-lucide="file-type" class="w-5 h-5 text-dark-blue" stroke-width="1.75" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                      <p class="font-title text-title-sm text-light-on-surface">Word Document Rendered Preview</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">Formatted read-only view of the local DOCX file</p>
+                    </div>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface leading-relaxed">
+                  Applicant Competency Checklist — Assessment Requirements package verified prior to practical examination.
+                </p>
+              </div>
+
+              <!-- State C: Image Scan Representation (Hidden design state) -->
+              <div id="preview-image-state" class="hidden w-full max-w-[740px] bg-light-surface border border-light-outline rounded-sm p-6 flex flex-col items-center gap-4">
+                <div class="w-full aspect-[4/3] bg-light-background border border-light-outline-variant rounded flex flex-col items-center justify-center gap-2 text-light-on-surface-variant">
+                  <i data-lucide="image" class="w-8 h-8" stroke-width="1.5" aria-hidden="true"></i>
+                  <p class="font-title text-title-sm text-light-on-surface">Scanned Image Page 1</p>
+                  <p class="font-body text-body-sm">TIFF / PNG / JPG scan preview</p>
+                </div>
+              </div>
+
+              <!-- State D: Unavailable Preview (Hidden design state) -->
+              <div id="preview-unavailable-state" class="hidden w-full max-w-[600px] bg-light-surface border border-light-outline rounded-md p-8 text-center flex flex-col items-center gap-3.5 my-8">
+                <span class="w-11 h-11 rounded bg-light-surface-variant border border-light-outline flex items-center justify-center text-light-on-surface-variant">
+                  <i data-lucide="file-warning" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+                </span>
+                <h2 class="font-title text-title-md text-light-on-surface">Original file unavailable</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant max-w-md">
+                  The original file cannot currently be accessed. It may have been moved, renamed, or stored on a disconnected drive.
+                </p>
+                <div class="w-full max-w-md px-3.5 py-2.5 rounded bg-light-background border border-light-outline-variant text-left">
+                  <span class="font-label text-label-sm text-light-on-surface-variant block mb-0.5">Original File Path</span>
+                  <span id="unavailable-preview-path" class="font-body text-body-sm text-light-on-surface break-all">C:\TESDA\Assessments\2026\Region_IV-A\Results\SMAW_NCII_Batch14_Results.pdf</span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-center justify-center gap-2.5">
+                  <button data-sim-action="locate" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue transition-colors duration-state-change">
+                    <i data-lucide="folder-search" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                    <span>Locate / Relink File</span>
+                  </button>
+                  <button data-sim-action="rescan" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-light-on-surface-variant" stroke-width="1.75" aria-hidden="true"></i>
+                    <span>Rescan</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column (4 cols / ~33%): Document Information, Assessment Info, Review & Extraction -->
+          <div class="lg:col-span-4 flex flex-col gap-5">
+            <!-- 7. Review Status -->
+            <section aria-label="Review Status" class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-headline text-title-md text-light-on-surface">Review Status</h2>
+                <!-- Verified Badge -->
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-surface text-on-success-surface font-label text-label-md">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success-icon" aria-hidden="true"></span>
+                  Verified
+                </span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">
+                Assessment information has been reviewed and confirmed.
+              </p>
+
+              <!-- Alternate Status States (Hidden design references for application) -->
+              <div id="status-needs-review" class="hidden p-3 rounded bg-warning-surface/40 border border-warning-icon/40 flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-warning-surface">Needs Review</span>
+                <p class="font-body text-body-sm text-on-warning-surface">Some extracted information needs confirmation.</p>
+              </div>
+              <div id="status-extraction-failed" class="hidden p-3 rounded bg-danger-surface/60 border border-danger/30 flex flex-col gap-1">
+                <span class="font-label text-label-md text-on-danger-surface">Extraction Failed</span>
+                <p class="font-body text-body-sm text-on-danger-surface">Text or assessment information could not be extracted successfully.</p>
+              </div>
+              <div id="status-unavailable" class="hidden p-3 rounded bg-light-surface-variant border border-light-outline flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface">Unavailable</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant">The original file cannot currently be accessed.</p>
+              </div>
+            </section>
+
+            <!-- 6. Assessment Information (Extracted & Verified Fields) -->
+            <section aria-label="Assessment Information" class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="font-headline text-title-md text-light-on-surface">Assessment Information</h2>
+                  <button id="edit-assessment-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-light-outline text-light-primary hover:bg-soft-blue/50 font-label text-label-md transition-colors duration-state-change shrink-0">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                    <span>Edit</span>
+                  </button>
+                </div>
+                <p class="font-body text-label-md text-light-on-surface-variant">
+                  Detected values stay separate from teacher-verified values and are never marked Verified automatically.
+                </p>
+              </div>
+
+              <!-- Saved Confirmation Banner -->
+              <div id="assessment-saved-banner" role="status" class="hidden p-3 rounded bg-success-surface border border-success-icon/30 flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-success-icon shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-success-surface">Changes saved to TEKO metadata</span>
+                  <span class="font-body text-label-sm text-on-success-surface">Original local document remains unchanged.</span>
+                </div>
+              </div>
+
+              <!-- Read / Verification View -->
+              <dl id="assessment-view-mode" class="flex flex-col gap-3.5">
+                <div class="p-3 rounded bg-light-background border border-light-outline-variant flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-label text-body-sm text-light-on-surface-variant whitespace-nowrap">Assessment Date</dt>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-surface font-label text-label-sm text-on-success-surface whitespace-nowrap shrink-0">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success-icon" stroke-width="1.75" aria-hidden="true"></i>
+                      Teacher-Verified
+                    </span>
+                  </div>
+                  <dd id="display-assessment-date" class="font-title text-body-md text-light-on-surface tabular-nums">November 28, 2026</dd>
+                  <p class="font-body text-label-sm text-light-on-surface-variant tabular-nums">Detected from document: November 28, 2026</p>
+                </div>
+
+                <div class="p-3 rounded bg-light-background border border-light-outline-variant flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-label text-body-sm text-light-on-surface-variant whitespace-nowrap">Assessor Name</dt>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-surface font-label text-label-sm text-on-success-surface whitespace-nowrap shrink-0">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success-icon" stroke-width="1.75" aria-hidden="true"></i>
+                      Teacher-Verified
+                    </span>
+                  </div>
+                  <dd id="display-assessor-name" class="font-title text-body-md text-light-on-surface">Engr. Roberto M. Santos</dd>
+                  <p class="font-body text-label-sm text-light-on-surface-variant">Detected from document: Engr. Roberto M. Santos</p>
+                </div>
+
+                <div class="p-3 rounded bg-light-background border border-light-outline-variant flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-label text-body-sm text-light-on-surface-variant whitespace-nowrap">Qualification</dt>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-surface font-label text-label-sm text-on-success-surface whitespace-nowrap shrink-0">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success-icon" stroke-width="1.75" aria-hidden="true"></i>
+                      Teacher-Verified
+                    </span>
+                  </div>
+                  <dd id="display-qualification" class="font-title text-body-md text-light-on-surface">SMAW NC II</dd>
+                  <p class="font-body text-label-sm text-light-on-surface-variant">Detected from document: SMAW NC II</p>
+                </div>
+
+                <!-- Example unverified & missing field tokens (hidden design states) -->
+                <div class="hidden p-3 rounded bg-warning-surface/35 border border-warning-icon/40 flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-body-sm text-on-warning-surface">Detected Value (Unverified)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-warning-surface font-label text-label-sm text-on-warning-surface">Needs Confirmation</span>
+                  </div>
+                  <span class="font-body text-body-sm text-light-on-surface">Extracted value — not marked Verified until confirmed by a teacher</span>
+                </div>
+                <div class="hidden p-3 rounded bg-light-surface-variant border border-dashed border-light-outline flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-body-sm text-light-on-surface-variant">Missing Value</span>
+                    <span class="font-label text-label-sm text-light-on-surface-variant">Missing</span>
+                  </div>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Not detected — click Edit to enter manually</span>
+                </div>
+              </dl>
+
+              <!-- Inline Edit Mode -->
+              <form id="assessment-edit-mode" novalidate class="hidden flex flex-col gap-3.5">
+                <div class="p-2.5 rounded bg-soft-blue/40 border border-light-primary/20 flex items-start gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-light-primary shrink-0 mt-0.5" stroke-width="1.75" aria-hidden="true"></i>
+                  <p class="font-body text-label-md text-dark-blue">
+                    Saving updates TEKO metadata only. Your original local document is never modified.
+                  </p>
+                </div>
+
+                <div id="assessment-validation-summary" role="alert" class="hidden p-2.5 rounded bg-danger-surface/60 border border-danger/30 text-on-danger-surface font-body text-label-md">
+                  Please fill in all required assessment fields before saving.
+                </div>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-body-sm text-light-on-surface">Assessment Date</span>
+                  <input id="input-assessment-date" type="date" value="2026-11-28" class="w-full px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="error-assessment-date" class="hidden font-body text-label-sm text-danger">Assessment Date is required.</span>
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-body-sm text-light-on-surface">Assessor Name</span>
+                  <input id="input-assessor-name" type="text" value="Engr. Roberto M. Santos" class="w-full px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="error-assessor-name" class="hidden font-body text-label-sm text-danger">Assessor Name is required.</span>
+                </label>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-body-sm text-light-on-surface">Qualification</span>
+                  <input id="input-qualification" type="text" value="SMAW NC II" class="w-full px-3 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <span id="error-qualification" class="hidden font-body text-label-sm text-danger">Qualification is required.</span>
+                </label>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button id="cancel-assessment-btn" type="button" class="px-3.5 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">Cancel</button>
+                  <button type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue transition-colors duration-state-change">Save Changes</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- 5. Document Information (Local File Metadata) -->
+            <section aria-label="Document Information" class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3.5">
+              <h2 class="font-headline text-title-md text-light-on-surface">Document Information</h2>
+
+              <dl class="flex flex-col gap-2.5 text-body-sm">
+                <div class="flex items-start justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Filename</dt>
+                  <dd class="font-body text-light-on-surface text-right break-all">SMAW_NCII_Batch14_Results.pdf</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Document Category</dt>
+                  <dd class="font-body text-light-on-surface text-right">Assessment Results</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">File Type</dt>
+                  <dd class="font-body text-light-on-surface text-right">PDF Document (.pdf)</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">File Size</dt>
+                  <dd class="font-body text-light-on-surface tabular-nums text-right">2.4 MB</dd>
+                </div>
+                <div class="flex flex-col gap-1 py-1.5 border-b border-light-outline-variant">
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-label text-light-on-surface-variant">Original File Location</dt>
+                    <button id="toggle-full-path-btn" type="button" class="font-label text-label-sm text-light-primary hover:underline">View full path</button>
+                  </div>
+                  <dd id="original-path-value" class="font-body text-light-on-surface truncate" title="C:\TESDA\Assessments\2026\Region_IV-A\Results\SMAW_NCII_Batch14_Results.pdf">
+                    C:\TESDA\Assessments\2026\Region_IV-A\Results\SMAW_NCII_Batch14_Results.pdf
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Date Added to TEKO</dt>
+                  <dd class="font-body text-light-on-surface tabular-nums text-right">Dec 05, 2026</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 py-1.5 border-b border-light-outline-variant">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">File Created Date</dt>
+                  <dd class="font-body text-light-on-surface tabular-nums text-right">Dec 04, 2026</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-1.5">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">File Modified Date</dt>
+                  <dd class="font-body text-light-on-surface tabular-nums text-right">Dec 04, 2026</dd>
+                </div>
+              </dl>
+            </section>
+
+            <!-- 8. Extraction Information -->
+            <section aria-label="Extraction Information" class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Extraction Information</h2>
+              <dl class="flex flex-col gap-2 text-body-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Extraction Method</dt>
+                  <dd class="font-body text-light-on-surface text-right">Text Extraction</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Extraction Status</dt>
+                  <dd class="font-label text-on-success-surface text-right">Completed</dd>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <dt class="font-label text-light-on-surface-variant shrink-0">Last Extraction Date</dt>
+                  <dd class="font-body text-light-on-surface tabular-nums text-right whitespace-nowrap">Dec 05, 2026, 09:14 AM</dd>
+                </div>
+              </dl>
+              <p class="font-body text-label-md text-light-on-surface-variant">
+                Extracted values are stored separately from teacher-verified values.
+              </p>
+
+              <!-- Extraction Warning / Retry Action (shown when extraction failed or partial) -->
+              <div id="extraction-warning-box" class="hidden p-3.5 rounded bg-danger-surface/60 border border-danger/25 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-on-danger-surface">Extraction Failed</span>
+                  <span class="px-2 py-0.5 rounded bg-light-surface border border-danger/25 font-label text-label-sm text-on-danger-surface">OCR</span>
+                </div>
+                <p class="font-body text-body-sm text-on-danger-surface">
+                  OCR could not read text clearly from this scanned document. Retry extraction or enter verified values manually in Assessment Information.
+                </p>
+                <button data-sim-action="retry-extraction" type="button" class="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface border border-danger/30 text-on-danger-surface font-label text-label-md hover:bg-danger-surface transition-colors duration-state-change">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Retry Extraction</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 9. Original File Actions -->
+            <section aria-label="Original File Actions" class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Original File Actions</h2>
+              <div id="available-file-actions" class="flex flex-col gap-2">
+                <button data-sim-action="open-original" type="button" class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-body-sm hover:bg-light-surface-variant flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="external-link" class="w-4 h-4 text-light-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Open Original</span>
+                </button>
+                <button data-sim-action="print" type="button" class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-body-sm hover:bg-light-surface-variant flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="printer" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Print Original</span>
+                </button>
+                <button data-sim-action="reveal" type="button" class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-body-sm hover:bg-light-surface-variant flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="folder-open" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Reveal in File Explorer</span>
+                </button>
+              </div>
+
+              <!-- Unavailable File Actions (Hidden design state: omits Open Original & Print) -->
+              <div id="unavailable-file-actions" class="hidden flex flex-col gap-2">
+                <button data-sim-action="locate" type="button" class="w-full px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-body-sm hover:bg-dark-blue flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="folder-search" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Locate / Relink File</span>
+                </button>
+                <button data-sim-action="rescan" type="button" class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-body-sm hover:bg-light-surface-variant flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="refresh-cw" class="w-4 h-4 text-light-on-surface-variant shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Rescan</span>
+                </button>
+              </div>
+
+              <p class="font-body text-label-md text-light-on-surface-variant">
+                TEKO keeps your original local file unchanged.
+              </p>
+
+              <div class="pt-3 border-t border-light-outline-variant flex flex-col gap-1.5">
+                <button type="button" onclick="document.getElementById(&#39;remove-index-modal&#39;).classList.remove(&#39;hidden&#39;)" class="w-full px-3.5 py-2 rounded bg-danger-surface/40 border border-danger/30 text-on-danger-surface font-label text-body-sm hover:bg-danger-surface flex items-center gap-2.5 transition-colors duration-state-change">
+                  <i data-lucide="trash-2" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+                  <span>Remove from TEKO Index</span>
+                </button>
+                <p class="font-body text-label-sm text-light-on-surface-variant">
+                  Removes this entry from TEKO only; your original file on disk is never deleted.
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal: Remove from TEKO Index -->
+  <div id="remove-index-modal" role="dialog" aria-modal="true" aria-labelledby="remove-index-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-light-surface border border-light-outline rounded-md p-6 flex flex-col gap-4 shadow-md">
+      <div class="flex items-start gap-3">
+        <span class="w-9 h-9 rounded bg-danger-surface border border-danger/25 flex items-center justify-center text-danger shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col gap-1">
+          <h3 id="remove-index-title" class="font-headline text-title-md text-light-on-surface">Remove from TEKO Index?</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            This will remove <strong class="font-label text-light-on-surface">SMAW_NCII_Batch14_Results.pdf</strong> and its extracted metadata from TEKO DMS.
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface mt-1">
+            Your original local file on disk will <strong>never</strong> be deleted or modified.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-light-outline-variant">
+        <button id="cancel-remove-index-btn" type="button" class="px-4 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">Cancel</button>
+        <button id="confirm-remove-index-btn" type="button" class="px-4 py-2 rounded bg-danger text-light-on-primary font-label text-label-md hover:bg-on-danger-surface transition-colors duration-state-change">Remove from Index</button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

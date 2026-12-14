@@ -1,0 +1,26 @@
+# Dependencies
+**/node_modules/
+
+# Angular build/cache output
+frontend/tdms-frontend/dist/
+frontend/tdms-frontend/.angular/
+
+# Windows installers and packaged Electron output
+desktop/release*/
+
+# Local databases and user data
+/database/*
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets and local environment files
+.env
+.env.*
+
+# Logs and OS files
+npm-debug.log*
+Thumbs.db
+.DS_Store

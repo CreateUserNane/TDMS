@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="en" class="h-full"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — TEKO TESDA Assessment DMS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#0038A8',
+        'dark-blue': '#003B73',
+        'white': '#FFFFFF',
+        'soft-blue': '#D3E4FE',
+        'success': '#12883E',
+        'success-icon': '#16A34A',
+        'warning': '#A56A07',
+        'warning-icon': '#F59E0B',
+        'danger': '#DC2626',
+        'information': '#0EA5E9',
+        'primary-text': '#1E1E1E',
+        'secondary-text': '#64748B',
+        'borders': '#CBD5E1',
+        'light-borders': '#E2E8F0',
+        'hover-surface': '#F1F5F9',
+        'success-surface': '#F0FDF4',
+        'on-success-surface': '#15803D',
+        'warning-surface': '#FFFBEB',
+        'on-warning-surface': '#B45309',
+        'danger-surface': '#FEF2F2',
+        'on-danger-surface': '#B91C1C',
+        'info-surface': '#F0F9FF',
+        'on-info-surface': '#0369A1',
+        'light-primary': '#0038A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D3E4FE',
+        'light-on-primary-container': '#003B73',
+        'light-secondary': '#003B73',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1E1E1E',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#627188',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#1E1E1E',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      const saveBtn = document.getElementById('save-settings-btn');
+      const saveBtnLabel = document.getElementById('save-settings-label');
+      const unsavedBadge = document.getElementById('unsaved-indicator');
+      const savedBanner = document.getElementById('settings-saved-banner');
+      const errorBanner = document.getElementById('settings-save-error');
+      const settingInputs = document.querySelectorAll('[data-setting-control]');
+
+      let isDirty = false;
+      let isSaving = false;
+
+      const updateSaveButton = () => {
+        if (!saveBtn || !saveBtnLabel) return;
+        if (isSaving) {
+          saveBtn.disabled = true;
+          saveBtnLabel.textContent = 'Saving...';
+          return;
+        }
+        if (isDirty) {
+          saveBtn.disabled = false;
+          saveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-dark-blue transition-colors duration-state-change shrink-0';
+          saveBtnLabel.textContent = 'Save Settings';
+          if (unsavedBadge) unsavedBadge.classList.remove('hidden');
+        } else {
+          saveBtn.disabled = true;
+          saveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-surface-variant border border-light-outline-variant text-light-on-surface-variant font-label text-label-lg cursor-not-allowed shrink-0';
+          saveBtnLabel.textContent = 'Save Settings';
+          if (unsavedBadge) unsavedBadge.classList.add('hidden');
+        }
+      };
+
+      // Monitoring radio active state highlight
+      const monitoringRadios = document.querySelectorAll('input[name="monitoring-mode"]');
+      const updateMonitoringHighlight = () => {
+        monitoringRadios.forEach((radio) => {
+          const row = radio.closest('[data-monitoring-option]');
+          if (!row) return;
+          if (radio.checked) {
+            row.classList.add('bg-soft-blue/35');
+            row.classList.remove('bg-light-surface');
+          } else {
+            row.classList.remove('bg-soft-blue/35');
+            row.classList.add('bg-light-surface');
+          }
+        });
+      };
+      monitoringRadios.forEach((radio) => {
+        radio.addEventListener('change', updateMonitoringHighlight);
+      });
+      updateMonitoringHighlight();
+
+      settingInputs.forEach((el) => {
+        el.addEventListener('change', () => {
+          isDirty = true;
+          if (savedBanner) savedBanner.classList.add('hidden');
+          if (errorBanner) errorBanner.classList.add('hidden');
+          updateSaveButton();
+        });
+      });
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          if (!isDirty || isSaving) return;
+          isSaving = true;
+          updateSaveButton();
+          setTimeout(() => {
+            isSaving = false;
+            isDirty = false;
+            updateSaveButton();
+            if (savedBanner) savedBanner.classList.remove('hidden');
+          }, 450);
+        });
+      }
+
+      // Copy database path
+      const copyDbBtn = document.getElementById('copy-db-path-btn');
+      const dbPathText = document.getElementById('db-path-value');
+      if (copyDbBtn && dbPathText) {
+        copyDbBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(dbPathText.textContent.trim()).catch(() => {});
+          copyDbBtn.textContent = 'Copied';
+          setTimeout(() => { copyDbBtn.textContent = 'Copy'; }, 1200);
+        });
+      }
+
+      // Maintenance mutual-exclusion lock & status states (progress, success, failure)
+      const cleanupBtn = document.getElementById('open-cleanup-btn');
+      const cleanupModal = document.getElementById('cleanup-modal');
+      const cancelCleanupBtn = document.getElementById('cancel-cleanup-btn');
+      const confirmCleanupBtn = document.getElementById('confirm-cleanup-btn');
+
+      const rebuildBtn = document.getElementById('open-rebuild-btn');
+      const rebuildModal = document.getElementById('rebuild-modal');
+      const cancelRebuildBtn = document.getElementById('cancel-rebuild-btn');
+      const confirmRebuildBtn = document.getElementById('confirm-rebuild-btn');
+
+      const maintenanceStatus = document.getElementById('maintenance-status-banner');
+      const cacheSizeEl = document.getElementById('preview-cache-value');
+      const lastRebuildEl = document.getElementById('last-rebuild-value');
+
+      let isMaintenanceRunning = false;
+      const setMaintenanceLocked = (locked) => {
+        isMaintenanceRunning = locked;
+        if (cleanupBtn) {
+          cleanupBtn.disabled = locked;
+          cleanupBtn.classList.toggle('opacity-50', locked);
+          cleanupBtn.classList.toggle('cursor-not-allowed', locked);
+        }
+        if (rebuildBtn) {
+          rebuildBtn.disabled = locked;
+          rebuildBtn.classList.toggle('opacity-50', locked);
+          rebuildBtn.classList.toggle('cursor-not-allowed', locked);
+        }
+      };
+
+      const showMaintenanceBanner = (variant, message) => {
+        if (!maintenanceStatus) return;
+        const styles = {
+          progress: 'p-3.5 rounded bg-soft-blue/45 border border-light-primary/25 text-light-on-primary-container font-body text-body-sm',
+          warningProgress: 'p-3.5 rounded bg-warning-surface/45 border border-warning-icon/40 text-on-warning-surface font-body text-body-sm',
+          success: 'p-3.5 rounded bg-success-surface border border-success-icon/30 text-on-success-surface font-body text-body-sm',
+          error: 'p-3.5 rounded bg-danger-surface/60 border border-danger/30 text-on-danger-surface font-body text-body-sm'
+        };
+        maintenanceStatus.className = styles[variant] || styles.progress;
+        maintenanceStatus.textContent = message;
+      };
+
+      if (cleanupBtn && cleanupModal) {
+        cleanupBtn.addEventListener('click', () => {
+          if (!isMaintenanceRunning) cleanupModal.classList.remove('hidden');
+        });
+      }
+      if (cancelCleanupBtn && cleanupModal) {
+        cancelCleanupBtn.addEventListener('click', () => cleanupModal.classList.add('hidden'));
+      }
+      if (confirmCleanupBtn && cleanupModal) {
+        confirmCleanupBtn.addEventListener('click', () => {
+          if (isMaintenanceRunning) return;
+          cleanupModal.classList.add('hidden');
+          setMaintenanceLocked(true);
+          showMaintenanceBanner('progress', 'Cleaning temporary preview cache and temporary files...');
+          setTimeout(() => {
+            setMaintenanceLocked(false);
+            if (window.__tekoSimulateMaintenanceFailure === 'cleanup') {
+              showMaintenanceBanner('error', 'Storage cleanup failed — some temporary cache files are in use. Close open previews and try again.');
+              return;
+            }
+            if (cacheSizeEl) cacheSizeEl.textContent = '64.4 MB';
+            showMaintenanceBanner('success', 'Storage cleanup complete — 348.2 MB of temporary preview cache removed. Original documents untouched.');
+          }, 700);
+        });
+      }
+
+      if (rebuildBtn && rebuildModal) {
+        rebuildBtn.addEventListener('click', () => {
+          if (!isMaintenanceRunning) rebuildModal.classList.remove('hidden');
+        });
+      }
+      if (cancelRebuildBtn && rebuildModal) {
+        cancelRebuildBtn.addEventListener('click', () => rebuildModal.classList.add('hidden'));
+      }
+      if (confirmRebuildBtn && rebuildModal) {
+        confirmRebuildBtn.addEventListener('click', () => {
+          if (isMaintenanceRunning) return;
+          rebuildModal.classList.add('hidden');
+          setMaintenanceLocked(true);
+          showMaintenanceBanner('warningProgress', 'Rebuilding search index from stored extracted text... Search may be temporarily unavailable until indexing finishes.');
+          setTimeout(() => {
+            setMaintenanceLocked(false);
+            if (window.__tekoSimulateMaintenanceFailure === 'rebuild') {
+              showMaintenanceBanner('error', 'Search index rebuild failed — could not write to local index database. Check disk space and permissions, then retry.');
+              return;
+            }
+            if (lastRebuildEl) lastRebuildEl.textContent = 'Just now';
+            showMaintenanceBanner('success', 'Search index rebuild completed — 1,842 documents indexed from stored extracted text. Original documents untouched.');
+          }, 900);
+        });
+      }
+
+      updateSaveButton();
+    });
+  </script>
+</head>
+<body class="h-full bg-light-background text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-full flex bg-light-background">
+    <!-- Persistent Left Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-dark-blue text-light-on-primary flex flex-col">
+      <!-- Brand Identity -->
+      <div class="px-5 py-6 flex items-center gap-3 border-b border-light-primary/60">
+        <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="folder-check" class="w-5 h-5 text-light-on-primary" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="font-headline text-title-md text-light-on-primary leading-tight" data-design-text-token="title-md">TEKO DMS</p>
+          <p class="font-body text-body-sm text-soft-blue leading-tight mt-0.5" data-design-text-token="body-sm">TESDA Assessment</p>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main Navigation" class="p-3 flex flex-col gap-1.5">
+        <a href="../dashboard/Dashboard-copy-0adccb.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Dashboard</span>
+        </a>
+        <a href="../documents/Documents.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Documents</span>
+        </a>
+        <a href="../upload-document/UploadDocument-copy-00e83b.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="upload" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Upload Document</span>
+        </a>
+        <a href="../folders-scanning/FoldersAndScanning-copy-bd7b56.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="folder-sync" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Folders &amp; Scanning</span>
+        </a>
+        <a href="../review-information/ReviewInformation-copy-87771f.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-soft-blue hover:bg-light-primary/60 hover:text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span data-design-text-token="body-sm">Review Information</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-soft-blue text-light-primary font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="../settings/Settings.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-body-sm transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 text-light-on-primary shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 px-6 md:px-8 min-[1400px]:px-10 py-6 min-[1400px]:py-7">
+      <div class="max-w-6xl mx-auto flex flex-col gap-5">
+        <!-- Settings Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-light-outline-variant">
+          <div class="min-w-0">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Settings</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">
+              Configure document processing, folder monitoring, printing, and local storage.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="unsaved-indicator" class="hidden px-2.5 py-1 rounded-full bg-warning-surface text-on-warning-surface font-label text-label-sm">
+              Unsaved changes
+            </span>
+            <button id="save-settings-btn" type="button" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-surface-variant border border-light-outline-variant text-light-on-surface-variant font-label text-label-lg cursor-not-allowed shrink-0">
+              <i data-lucide="save" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+              <span id="save-settings-label">Save Settings</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Save Confirmation / Error States -->
+        <div id="settings-saved-banner" role="status" class="hidden p-3.5 rounded bg-success-surface border border-success-icon/30 text-on-success-surface font-body text-body-sm flex items-center gap-2.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-success-icon shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span>Settings saved locally on this computer.</span>
+        </div>
+
+        <div id="settings-save-error" role="alert" class="hidden p-3.5 rounded bg-danger-surface/60 border border-danger/30 text-on-danger-surface font-body text-body-sm flex items-center gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 text-danger shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+          <span>Could not save settings to local configuration. Check disk permissions and try again.</span>
+        </div>
+
+        <!-- Unified Settings Surface with Section Dividers -->
+        <div class="bg-light-surface border border-light-outline-variant rounded-md divide-y divide-light-outline-variant">
+          <!-- 1. Document Processing -->
+          <section aria-label="Document Processing" class="p-5 min-[1400px]:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+            <div class="lg:col-span-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Document Processing</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">
+                OCR engine, confidence threshold, and automatic field detection.
+              </p>
+            </div>
+
+            <div class="lg:col-span-9 flex flex-col gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface">OCR Engine</span>
+                  <select data-setting-control class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                    <option selected>Built-in Offline OCR (Recommended)</option>
+                    <option>Windows System OCR</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface">OCR Confidence Threshold</span>
+                  <select data-setting-control class="w-full px-3.5 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                    <option>75% – Lenient</option>
+                    <option selected>85% – Recommended</option>
+                    <option>90% – Strict</option>
+                  </select>
+                </label>
+              </div>
+              <p class="font-body text-label-md text-light-on-surface-variant -mt-1.5">
+                Documents with extracted fields below this confidence threshold are routed to the <span class="font-label text-light-on-surface">Review Information</span> queue for teacher confirmation.
+              </p>
+
+              <div class="pt-3.5 border-t border-light-outline-variant flex flex-col gap-2.5">
+                <span class="font-label text-label-md text-light-on-surface">Automatic Information Detection</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label class="flex items-center gap-2.5 cursor-pointer py-1">
+                    <input data-setting-control type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface">Assessment dates</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer py-1">
+                    <input data-setting-control type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface">Assessor names</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer py-1">
+                    <input data-setting-control type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface">Qualifications</span>
+                  </label>
+                </div>
+                <p class="font-body text-label-sm text-light-on-surface-variant">
+                  Automatically detected values remain unverified until confirmed by a teacher in Review Information.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Folder Monitoring -->
+          <section aria-label="Folder Monitoring" class="p-5 min-[1400px]:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+            <div class="lg:col-span-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Folder Monitoring</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">
+                Global folder watching and background tray behavior.
+              </p>
+            </div>
+
+            <div class="lg:col-span-9 flex flex-col gap-4">
+              <fieldset class="flex flex-col gap-2">
+                <legend class="font-label text-label-md text-light-on-surface mb-1">Global Monitoring Mode</legend>
+
+                <div class="border border-light-outline-variant rounded-md divide-y divide-light-outline-variant overflow-hidden">
+                  <label data-monitoring-option class="flex items-start gap-3 px-4 py-3 bg-soft-blue/35 cursor-pointer hover:bg-soft-blue/25 transition-colors duration-state-change">
+                    <input data-setting-control type="radio" name="monitoring-mode" value="auto" checked class="mt-0.5 text-light-primary focus:ring-light-primary">
+                    <div class="min-w-0">
+                      <span class="font-label text-body-sm text-light-on-surface block">Automatic monitoring (Recommended)</span>
+                      <span class="font-body text-label-sm text-light-on-primary-container block">Continuously watches folders that have automatic monitoring enabled while TEKO is running, including in the system tray.</span>
+                    </div>
+                  </label>
+
+                  <label data-monitoring-option class="flex items-start gap-3 px-4 py-3 bg-light-surface cursor-pointer hover:bg-light-background transition-colors duration-state-change">
+                    <input data-setting-control type="radio" name="monitoring-mode" value="daily" class="mt-0.5 text-light-primary focus:ring-light-primary">
+                    <div class="min-w-0">
+                      <span class="font-label text-body-sm text-light-on-surface block">Daily reconciliation</span>
+                      <span class="font-body text-label-sm text-light-on-surface-variant block">Checks watched folders once daily while TEKO is running instead of continuous watching.</span>
+                    </div>
+                  </label>
+
+                  <label data-monitoring-option class="flex items-start gap-3 px-4 py-3 bg-light-surface cursor-pointer hover:bg-light-background transition-colors duration-state-change">
+                    <input data-setting-control type="radio" name="monitoring-mode" value="disabled" class="mt-0.5 text-light-primary focus:ring-light-primary">
+                    <div class="min-w-0">
+                      <span class="font-label text-body-sm text-light-on-surface block">Automatic monitoring disabled</span>
+                      <span class="font-body text-label-sm text-light-on-surface-variant block">Overrides individual folder automatic monitoring settings and pauses all background watching.</span>
+                    </div>
+                  </label>
+                </div>
+
+                <p class="font-body text-label-sm text-light-on-surface-variant pt-0.5">
+                  Individual folders can configure their own monitoring preferences in Folders &amp; Scanning, while manual scanning remains available at any time regardless of global mode.
+                </p>
+              </fieldset>
+
+              <div class="pt-3.5 border-t border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface">System Tray &amp; Background Behavior</span>
+                <label class="flex items-start gap-3 cursor-pointer mt-1">
+                  <input data-setting-control type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+                  <span>
+                    <span class="font-body text-body-sm text-light-on-surface block">Keep TEKO DMS running in the system tray when the window is closed</span>
+                    <span class="font-body text-label-sm text-light-on-surface-variant block">Allows active folder monitoring to continue in the background while the main window is closed.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Printing Preferences -->
+          <section aria-label="Printing Preferences" class="p-5 min-[1400px]:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+            <div class="lg:col-span-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Printing Preferences</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">
+                Default printer for assessment documents.
+              </p>
+            </div>
+
+            <div class="lg:col-span-9 flex flex-col gap-2.5">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface">Default Windows Printer</span>
+                <select data-setting-control class="w-full sm:max-w-md px-3.5 py-2 rounded bg-light-surface border border-light-outline text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <option selected>Use Windows Default Printer</option>
+                  <option>Microsoft Print to PDF</option>
+                </select>
+              </label>
+              <p class="font-body text-label-sm text-light-on-surface-variant">
+                Available Windows printers are populated from your system. Printing always uses the original local document without altering it.
+              </p>
+
+              <!-- Hidden Design State: Empty or Unavailable Printer List -->
+              <div id="printer-empty-state" class="hidden p-3 rounded bg-warning-surface/40 border border-warning-icon/40 text-on-warning-surface font-body text-body-sm">
+                No Windows printers detected or the selected printer is currently unavailable. Connect a printer or enable Microsoft Print to PDF in Windows Settings.
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Local Storage & Maintenance -->
+          <section aria-label="Local Storage and Maintenance" class="p-5 min-[1400px]:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+            <div class="lg:col-span-3">
+              <h2 class="font-headline text-title-md text-light-on-surface">Local Storage &amp; Maintenance</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">
+                Local SQLite database, temporary preview cache, and search index maintenance.
+              </p>
+            </div>
+
+            <div class="lg:col-span-9 flex flex-col gap-4">
+              <!-- Compact Storage Summary List -->
+              <div class="border border-light-outline-variant rounded-md divide-y divide-light-outline-variant bg-light-background/50">
+                <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">SQLite Database Location</span>
+                    <span id="db-path-value" class="font-body text-body-sm text-light-on-surface break-all">C:\ProgramData\TEKO\TESDA_DMS\index.db</span>
+                  </div>
+                  <button id="copy-db-path-btn" type="button" class="px-3 py-1.5 rounded bg-light-surface border border-light-outline text-light-primary font-label text-label-sm hover:bg-light-surface-variant shrink-0">
+                    Copy
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant">
+                  <div class="px-4 py-3">
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Database Size</span>
+                    <span class="font-title text-title-sm text-light-on-surface tabular-nums">18.4 MB</span>
+                  </div>
+                  <div class="px-4 py-3">
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Preview Cache Usage</span>
+                    <span id="preview-cache-value" class="font-title text-title-sm text-light-on-surface tabular-nums">412.6 MB</span>
+                  </div>
+                  <div class="px-4 py-3">
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Last Successful Index Rebuild</span>
+                    <span id="last-rebuild-value" class="font-title text-body-sm text-light-on-surface tabular-nums">Dec 08, 2026 • 5:40 PM</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Maintenance Status Banner (populated when running/completed/failed) -->
+              <div id="maintenance-status-banner" role="status" class="hidden"></div>
+
+              <!-- Two Distinct Maintenance Actions -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded border border-light-outline-variant bg-light-surface flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 class="font-title text-title-sm text-light-on-surface">Clean Up Storage</h3>
+                    <p class="font-body text-label-md text-light-on-surface-variant mt-1">
+                      Removes only temporary preview cache and temporary files (<strong class="font-label text-light-on-surface tabular-nums">~348.2 MB</strong> recoverable).
+                    </p>
+                  </div>
+                  <button id="open-cleanup-btn" type="button" class="self-start inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant transition-colors duration-state-change">
+                    <i data-lucide="database" class="w-4 h-4 text-light-primary" stroke-width="1.75" aria-hidden="true"></i>
+                    <span>Clean Up Storage</span>
+                  </button>
+                </div>
+
+                <div class="p-4 rounded border border-warning-icon/35 bg-warning-surface/15 flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 class="font-title text-title-sm text-light-on-surface">Rebuild Search Index</h3>
+                    <p class="font-body text-label-md text-light-on-surface-variant mt-1">
+                      Rebuilds the search index using extracted document text already stored in TEKO (does not rescan folders or rerun OCR). Search may be temporarily unavailable.
+                    </p>
+                  </div>
+                  <button id="open-rebuild-btn" type="button" class="self-start inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface border border-warning-icon/50 text-on-warning-surface font-label text-label-md hover:bg-warning-surface/40 transition-colors duration-state-change">
+                    <i data-lucide="refresh-cw" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+                    <span>Rebuild Search Index</span>
+                  </button>
+                </div>
+              </div>
+
+              <p class="font-body text-label-sm text-light-on-surface-variant">
+                Neither maintenance operation deletes or modifies your original assessment documents. Only one maintenance operation can run at a time.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal: Clean Up Storage -->
+  <div id="cleanup-modal" role="dialog" aria-modal="true" aria-labelledby="cleanup-modal-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-light-surface border border-light-outline rounded-md p-6 flex flex-col gap-4 shadow-md">
+      <div class="flex items-start gap-3">
+        <span class="w-9 h-9 rounded bg-soft-blue text-light-primary flex items-center justify-center shrink-0">
+          <i data-lucide="database" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col gap-1.5">
+          <h3 id="cleanup-modal-title" class="font-headline text-title-md text-light-on-surface">Clean Up Storage?</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            Only temporary preview cache and temporary files will be removed. Estimated recoverable space: <strong class="font-label text-light-on-surface tabular-nums">~348.2 MB</strong>.
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface">
+            This operation will not delete or modify your original assessment documents.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-light-outline-variant">
+        <button id="cancel-cleanup-btn" type="button" class="px-4 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Cancel</button>
+        <button id="confirm-cleanup-btn" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">Clean Up Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal: Rebuild Search Index -->
+  <div id="rebuild-modal" role="dialog" aria-modal="true" aria-labelledby="rebuild-modal-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-light-surface border border-light-outline rounded-md p-6 flex flex-col gap-4 shadow-md">
+      <div class="flex items-start gap-3">
+        <span class="w-9 h-9 rounded bg-warning-surface text-warning-icon flex items-center justify-center shrink-0">
+          <i data-lucide="refresh-cw" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col gap-1.5">
+          <h3 id="rebuild-modal-title" class="font-headline text-title-md text-light-on-surface">Rebuild Search Index?</h3>
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            TEKO will rebuild the search index using extracted document text already stored in the local database (without rescanning folders or rerunning OCR). Search may be temporarily unavailable until indexing completes.
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface">
+            This operation will not delete or modify your original assessment documents.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-light-outline-variant">
+        <button id="cancel-rebuild-btn" type="button" class="px-4 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-variant">Cancel</button>
+        <button id="confirm-rebuild-btn" type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-dark-blue">Rebuild Index</button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

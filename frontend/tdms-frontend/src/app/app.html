@@ -1,0 +1,43 @@
+<div class="application-shell">
+  <aside class="sidebar" [class.is-collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <a class="brand" routerLink="/dashboard" aria-label="TDMS dashboard">
+        <img class="brand-logo" src="tdms-logo-mark.png" alt="">
+        <span class="brand-copy"><strong>TDMS</strong><small>Assessment Document Management</small></span>
+      </a>
+      <button class="sidebar-toggle" type="button" (click)="toggleSidebar()" [attr.aria-expanded]="!sidebarCollapsed" aria-controls="primary-navigation" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [attr.title]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9 4v16"/><path [attr.d]="sidebarCollapsed ? 'm13 9 3 3-3 3' : 'm15 9-3 3 3 3'"/></svg>
+      </button>
+    </div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav id="primary-navigation" aria-label="Main navigation">
+      @for (item of navigation; track item.path) {
+        <a class="nav-item" [routerLink]="item.path" [attr.aria-label]="item.label" [attr.title]="sidebarCollapsed ? item.label : null" [routerLinkActive]="'active'" [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }">
+          <span class="nav-icon" aria-hidden="true">
+            @switch(item.icon){
+              @case('home'){<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>}
+              @case('file'){<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5Z"/><path d="M14 3.5V9h4.5M8.5 13h7M8.5 16.5h7"/></svg>}
+              @case('upload'){<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>}
+              @case('folder'){<svg viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/><path d="M3.5 10h17"/></svg>}
+              @case('check'){<svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="15" rx="2"/><path d="M8 5.5V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v1.5M8 13l2.5 2.5 5-5"/></svg>}
+            }
+          </span><span>{{ item.label }}</span>@if(item.path==='/upload'){<span class="nav-development">In development</span>}
+        </a>
+      }
+    </nav>
+    <div class="sidebar-spacer"></div>
+    <a class="nav-item settings-link" routerLink="/settings" routerLinkActive="active" aria-label="Settings" [attr.title]="sidebarCollapsed ? 'Settings' : null"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.8 3.5h4.4l.55 2.2c.55.2 1.05.5 1.5.87l2.18-.72 2.2 3.8-1.63 1.55a7 7 0 0 1 0 1.6l1.63 1.55-2.2 3.8-2.18-.72c-.45.37-.95.67-1.5.87l-.55 2.2H9.8l-.55-2.2a6.5 6.5 0 0 1-1.5-.87l-2.18.72-2.2-3.8L5 12.8a7 7 0 0 1 0-1.6L3.37 9.65l2.2-3.8 2.18.72c.45-.37.95-.67 1.5-.87z"/><circle cx="12" cy="12" r="3.1"/></svg></span><span>Settings</span></a>
+    <div class="sidebar-footer"><span class="online-dot"></span><span>Stored on this computer</span></div>
+  </aside>
+  <main class="main-panel">
+    @if(scanProgress; as progress){
+      <div class="app-scan-progress" [class.progress-complete]="progress.complete" [class.progress-failed-state]="progress.failed" aria-live="polite" role="status">
+        <div class="app-scan-progress-label"><span class="scan-state-icon" aria-hidden="true">@if(progress.complete){<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4L19 7"/></svg>}@else if(progress.failed){<svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>}@else{<span class="scan-spinner"></span>}</span><span class="scan-message">{{progress.message}}</span><strong class="scan-percent">{{progress.percent===null?(progress.failed?'Stopped':'Working…'):progress.percent+'%'}}</strong>@if(progress.complete||progress.failed){<button class="scan-dismiss" type="button" (click)="dismissScanProgress()" aria-label="Dismiss scan status" title="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>}@else{<span class="scan-dismiss-placeholder" aria-hidden="true"></span>}</div>
+        <div class="app-scan-progress-track" role="progressbar" [attr.aria-valuenow]="progress.percent" [attr.aria-valuetext]="progress.message">
+          <span [style.width.%]="progress.percent===null?35:progress.percent" [class.progress-indeterminate]="progress.percent===null" [class.progress-failed]="progress.failed"></span>
+        </div>
+      </div>
+    }
+    <router-outlet />
+  </main>
+</div>
