@@ -437,8 +437,12 @@ function rootCategoryFromName(name) {
 function parseRootDateFolder(name) {
   const match=String(name).trim().match(/^(\d{1,2})-(\d{1,2})-(\d{2}|\d{4})$/);
   if(!match)return null;
-  const month=Number(match[1]),day=Number(match[2]);
+  const first=Number(match[1]),second=Number(match[2]);
   let year=Number(match[3]); if(match[3].length===2)year+=2000;
+  // Four-digit folder dates use the user-facing DD-MM-YYYY format. Keep
+  // two-digit legacy names such as 5-13-26 readable as M-D-YY.
+  const day=match[3].length===4?first:first>12?first:second;
+  const month=match[3].length===4?second:first>12?second:first;
   const date=new Date(Date.UTC(year,month-1,day));
   if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
   return { year,month,day,iso:`${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`,folderName:String(name) };
@@ -1312,6 +1316,7 @@ async function runRootWorkflowChecks(tempDirectory,sampleDirectory){
   const discovery=await discoverRoot(rootPath);
   assert(discovery.valid&&discovery.categories.length===2&&discovery.supportedFiles===3,'Root discovery missed a category or supported TIFF.');
   assert(parseRootDateFolder('11-6-26')?.iso==='2026-11-06'&&parseRootDateFolder('5-13-26')?.iso==='2026-05-13','M-D-YY date folders were parsed incorrectly.');
+  assert(parseRootDateFolder('15-03-2026')?.iso==='2026-03-15','DD-MM-YYYY assessment date folder was not parsed.');
   assert(!parseRootDateFolder('2-30-26')&&!parseRootDateFolder('26'),'Invalid and year-only date folder names were accepted.');
   const root=database.addRoot(rootPath);
   const originalHashes=await Promise.all([appPath,resultPath,extraPath].map(hashFile));
