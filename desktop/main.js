@@ -233,7 +233,12 @@ class DatabaseService {
   rootActivity(limit=20) { return this.db.prepare('SELECT h.*,r.path FROM root_scan_history h LEFT JOIN selected_roots r ON r.id=h.root_id ORDER BY h.id DESC LIMIT ?').all(Math.min(100,Math.max(1,limit))); }
   rootByPath(rootPath) { return this.db.prepare('SELECT * FROM selected_roots WHERE path=?').get(rootPath); }
   addRoot(rootPath) {
-    this.db.prepare('INSERT INTO selected_roots(path) VALUES(?) ON CONFLICT(path) DO NOTHING').run(rootPath);
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.db.prepare('DELETE FROM selected_roots WHERE path<>?').run(rootPath);
+      this.db.prepare('INSERT INTO selected_roots(path) VALUES(?) ON CONFLICT(path) DO NOTHING').run(rootPath);
+      this.db.exec('COMMIT');
+    } catch (error) { this.db.exec('ROLLBACK'); throw error; }
     return this.rootByPath(rootPath);
   }
   updateRoot(id, monitoringEnabled) {
@@ -738,6 +743,7 @@ function registerIpc() {
     assertTrusted(event);assertPickedFolder(rootPath);
     const discovery=await discoverRoot(rootPath);
     if(!discovery.valid)throw new Error(discovery.message||'The selected folder is not a valid TESDA ASSESSMENT root.');
+    for(const existing of database.roots())folderMonitor?.removeRoot(existing.id);
     const root=database.addRoot(path.resolve(rootPath));pickedFolders.delete(path.resolve(rootPath));
     if(folderMonitor&&database.getSettings().monitoring!=='false')folderMonitor.watchRoot(root);
     return {root,discovery};
@@ -1319,6 +1325,10 @@ async function runRootWorkflowChecks(tempDirectory,sampleDirectory){
   assert(parseRootDateFolder('15-03-2026')?.iso==='2026-03-15','DD-MM-YYYY assessment date folder was not parsed.');
   assert(!parseRootDateFolder('2-30-26')&&!parseRootDateFolder('26'),'Invalid and year-only date folder names were accepted.');
   const root=database.addRoot(rootPath);
+  const replacementRoot=path.join(rootPath,'replacement-root');
+  database.addRoot(replacementRoot);
+  assert(database.roots().length===1&&database.roots()[0].path===replacementRoot,'Adding a root did not replace the previous selected root.');
+  database.addRoot(rootPath);
   const originalHashes=await Promise.all([appPath,resultPath,extraPath].map(hashFile));
   const first=await scanRoot(root.path);
   assert(first.summary.indexed===3&&first.summary.errors===0,'Root scan failed to index all synthetic TIFFs without OCR.');
