@@ -228,7 +228,8 @@ class DatabaseService {
   dashboardSummary() {
     const count=sql=>this.db.prepare(sql).get().total;
     const roots=this.roots();
-    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND coalesce(workflow_category,category) IN ('Assessment Result','Assessment Results')"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan:roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history ORDER BY id DESC LIMIT 1').get()||null:null};
+    const lastScan=roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history WHERE root_id=? ORDER BY id DESC LIMIT 1').get(roots[0].id)||null:null;
+    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND coalesce(workflow_category,category) IN ('Assessment Result','Assessment Results')"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan};
   }
   rootActivity(limit=20) { return this.db.prepare('SELECT h.*,r.path FROM root_scan_history h LEFT JOIN selected_roots r ON r.id=h.root_id ORDER BY h.id DESC LIMIT ?').all(Math.min(100,Math.max(1,limit))); }
   rootByPath(rootPath) { return this.db.prepare('SELECT * FROM selected_roots WHERE path=?').get(rootPath); }
@@ -757,7 +758,7 @@ function registerIpc() {
   ipcMain.handle('tdms:list-qualifications',(event,category='')=>{assertTrusted(event);if(category&&!['Application Form','Assessment Result'].includes(category))throw new Error('Invalid category.');return database.qualifications(category)});
   ipcMain.handle('tdms:update-root-monitoring',(event,id,enabled)=>{assertTrusted(event);if(!Number.isInteger(id)||typeof enabled!=='boolean')throw new Error('Invalid root monitoring setting.');const root=database.updateRoot(id,enabled);if(!root)throw new Error('Selected root was not found.');folderMonitor?.removeRoot(id);if(folderMonitor&&enabled&&database.getSettings().monitoring!=='false')folderMonitor.watchRoot(root);return root});
   ipcMain.handle('tdms:remove-root',(event,id)=>{assertTrusted(event);if(!Number.isInteger(id))throw new Error('Invalid root id.');folderMonitor?.removeRoot(id);database.removeRoot(id);return {removed:true}});
-  ipcMain.handle('tdms:scan-root',async(event,rootPath)=>{assertTrusted(event);const resolved=typeof rootPath==='string'?path.resolve(rootPath):'';if(!resolved||!database.rootByPath(resolved))throw new Error('Select a valid root folder before scanning.');return scanRoot(resolved,progress=>event.sender.send('tdms:progress',progress))});
+  ipcMain.handle('tdms:scan-root',async(event,rootPath)=>{assertTrusted(event);const resolved=typeof rootPath==='string'?path.resolve(rootPath):'';const root=resolved&&database.rootByPath(resolved);if(!root)throw new Error('Select a valid root folder before scanning.');const key=`root:${root.id}`;if(monitoringScans.has(key))throw new Error('This root is already being scanned.');monitoringScans.add(key);try{return await scanRoot(resolved,progress=>event.sender.send('tdms:progress',progress))}finally{monitoringScans.delete(key)}});
   ipcMain.handle('tdms:choose-upload-files', async event => {
     assertTrusted(event);
     const result = await dialog.showOpenDialog({ properties: ['openFile','multiSelections'], filters: [{ name: 'Assessment documents', extensions: ['pdf','docx','tif','tiff','jpg','jpeg','png'] }] });
@@ -1146,6 +1147,10 @@ module.exports = { DatabaseService, scanFolder, scanRoot, discoverRoot, parseRoo
 
 function startFolderMonitoring() {
   folderMonitor = new FolderMonitor();
+  folderMonitor.on('error', error => {
+    console.error(`Folder monitoring error for ${error.path}: ${error.message}`);
+    sendProgress({phase:'failed',current:0,total:0,percent:null,message:`Folder monitoring could not watch ${error.path}: ${error.message}`});
+  });
   folderMonitor.on('change', event => { if(event.rootId)void reconcileRoot(event.rootId);else void reconcileFolder(event.folderId); });
   folderMonitor.on('reconcile', () => { void reconcileFolders(true); void reconcileRoots(true); });
   folderMonitor.on('error', error => sendProgress(`Monitoring could not watch ${error.path}: ${error.message}`));
