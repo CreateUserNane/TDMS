@@ -1147,6 +1147,10 @@ module.exports = { DatabaseService, scanFolder, scanRoot, discoverRoot, parseRoo
 
 function startFolderMonitoring() {
   folderMonitor = new FolderMonitor();
+  folderMonitor.on('error', error => {
+    console.error(`Folder monitoring error for ${error.path}: ${error.message}`);
+    sendProgress({phase:'failed',current:0,total:0,percent:null,message:`Folder monitoring could not watch ${error.path}: ${error.message}`});
+  });
   folderMonitor.on('change', event => { if(event.rootId)void reconcileRoot(event.rootId);else void reconcileFolder(event.folderId); });
   folderMonitor.on('reconcile', () => { void reconcileFolders(true); void reconcileRoots(true); });
   folderMonitor.on('error', error => sendProgress(`Monitoring could not watch ${error.path}: ${error.message}`));
