@@ -228,7 +228,8 @@ class DatabaseService {
   dashboardSummary() {
     const count=sql=>this.db.prepare(sql).get().total;
     const roots=this.roots();
-    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND coalesce(workflow_category,category) IN ('Assessment Result','Assessment Results')"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan:roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history ORDER BY id DESC LIMIT 1').get()||null:null};
+    const lastScan=roots.length?this.db.prepare('SELECT finished_at,discovered,indexed,skipped,errors FROM root_scan_history WHERE root_id=? ORDER BY id DESC LIMIT 1').get(roots[0].id)||null:null;
+    return {documents:count('SELECT count(*) AS total FROM documents WHERE available=1'),applicationForms:count("SELECT count(*) AS total FROM documents WHERE available=1 AND workflow_category='Application Form'"),assessmentResults:count("SELECT count(*) AS total FROM documents WHERE available=1 AND coalesce(workflow_category,category) IN ('Assessment Result','Assessment Results')"),qualifications:this.qualifications().length,roots:roots.map(root=>({id:root.id,path:root.path,monitoring_enabled:root.monitoring_enabled,last_scanned_at:root.last_scanned_at})),lastScan};
   }
   rootActivity(limit=20) { return this.db.prepare('SELECT h.*,r.path FROM root_scan_history h LEFT JOIN selected_roots r ON r.id=h.root_id ORDER BY h.id DESC LIMIT ?').all(Math.min(100,Math.max(1,limit))); }
   rootByPath(rootPath) { return this.db.prepare('SELECT * FROM selected_roots WHERE path=?').get(rootPath); }
